@@ -23,20 +23,21 @@ const { reviewer, author, lastReviewedDate, nextReviewDue, updatedDate, overdue 
         {reviewer.isSample && <span class="sample">Hồ sơ mẫu</span>}
       </p>
     ) : <p class="who">Chưa có người thẩm định</p>}
-    <p class="meta">Biên soạn: {author}. Cập nhật ngày <time datetime={updatedDate}>{formatDateVi(updatedDate)}</time>.</p>
-    {lastReviewedDate && <p class="meta">Bác sĩ thẩm định ngày <time datetime={lastReviewedDate}>{formatDateVi(lastReviewedDate)}</time>.</p>}
+    <p class="meta">
+      Biên soạn: {author} — Cập nhật <time datetime={updatedDate}>{formatDateVi(updatedDate)}</time>{lastReviewedDate && <> — Bác sĩ duyệt <time datetime={lastReviewedDate}>{formatDateVi(lastReviewedDate)}</time></>}
+    </p>
     {overdue ? (
       <p class="overdue" role="note">Đang chờ tái thẩm định: hạn thẩm định lại là {nextReviewDue && formatDateVi(nextReviewDue)}. Thông tin có thể chưa phản ánh hướng dẫn mới nhất.</p>
     ) : nextReviewDue && <p class="meta">Hạn thẩm định lại: <time datetime={nextReviewDue}>{formatDateVi(nextReviewDue)}</time></p>}
   </div>
 </div>
 <style>
-  .badge { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem 0; border-block: 1px solid var(--rule); margin: 1rem 0 1.5rem; max-width: var(--measure); }
+  .badge { display: flex; gap: 0.85rem; align-items: center; padding: 1rem 0; border-block: 1px solid var(--rule); margin: 1.25rem 0 1.5rem; max-width: var(--measure); }
   .seal { flex: none; }
   .text { min-width: 0; }
   p { margin: 0; }
   .who { font-weight: 600; }
-  .meta { font-size: 0.85rem; color: var(--ink-soft); }
+  .meta { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.15rem; }
   .sample { display: inline-block; margin-left: 0.4rem; font-size: 0.85rem; font-weight: 600; padding: 0 0.45rem; border: 1px solid var(--ink-soft); border-radius: 999px; color: var(--ink-soft); }
   .overdue { margin-top: 0.4rem; font-size: 0.88rem; font-weight: 600; color: var(--ink); background: #fff4d6; border-left: 4px solid #8a5a00; padding: 0.35rem 0.6rem; }
 </style>

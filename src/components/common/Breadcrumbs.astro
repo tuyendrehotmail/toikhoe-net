@@ -18,4 +18,6 @@ const { items } = Astro.props;
   .crumbs li + li::before { content: "›"; color: var(--ink-soft); }
   .crumbs a { color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 48px; }
   .crumbs span { overflow-wrap: anywhere; }
+  /* Điện thoại: bỏ mục cuối (trùng tiêu đề H1) để đường dẫn gọn một dòng */
+  @media (max-width: 639px) { .crumbs li:last-child:not(:first-child) { display: none; } }
 </style>

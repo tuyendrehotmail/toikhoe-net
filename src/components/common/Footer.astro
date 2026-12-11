@@ -1,14 +1,23 @@
 ---
+import { CATEGORIES } from '../../lib/categories';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer" role="contentinfo">
-  <div class="tk-container grid">
-    <div>
-      <p class="name">Tôi Khỏe — toikhoe.net</p>
+  <div class="tk-container cols">
+    <div class="about">
+      <p class="name"><img src="/brand/logo-notag.svg" alt="Tôi Khỏe" width="195" height="52" loading="lazy" decoding="async" /><span class="tag">Sức khoẻ cho mọi nhà</span></p>
       <p>Cổng tri thức chăm sóc sức khỏe cộng đồng, mã nguồn mở. Mỗi bài viết được bác sĩ thẩm định và xem xét lại theo hạn.</p>
-      <p class="small">Thông tin trên trang không thay thế khám, chẩn đoán hay điều trị của nhân viên y tế. Khi khẩn cấp, gọi <a href="tel:115">115</a>.</p>
+      <p class="note">Thông tin trên trang không thay thế khám, chẩn đoán hay điều trị của nhân viên y tế. Khi khẩn cấp, gọi <a href="tel:115">115</a>.</p>
     </div>
-    <nav aria-label="Liên kết chân trang" class="no-print">
+    <nav aria-labelledby="ft-chuyen-muc" class="no-print">
+      <h2 id="ft-chuyen-muc">Chuyên mục</h2>
+      <ul>
+        <li><a href="/so-cuu-khan-cap">Cẩm nang sơ cứu khẩn cấp</a></li>
+        {CATEGORIES.map((c) => <li><a href={`/chuyen-muc/${c.slug}`}>{c.name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-labelledby="ft-ve-du-an" class="no-print">
+      <h2 id="ft-ve-du-an">Về dự án</h2>
       <ul>
         <li><a href="/gioi-thieu">Giới thiệu</a></li>
         <li><a href="/hoi-dong-chuyen-mon">Hội đồng chuyên môn</a></li>
@@ -18,17 +27,23 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
   </div>
-  <div class="tk-container legal small">
+  <div class="tk-container legal">
     <p>© {year} Cộng đồng toikhoe.net. Nội dung theo giấy phép <a href="https://creativecommons.org/licenses/by/4.0/deed.vi" rel="license">CC BY 4.0</a>; mã nguồn theo giấy phép <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p>
   </div>
 </footer>
+
 <style>
-  .site-footer { margin-top: 4rem; background: var(--surface); border-top: 1px solid var(--rule); padding-block: 2rem 1rem; color: var(--ink-soft); font-size: 0.92rem; }
-  .grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
-  @media (min-width: 768px) { .grid { grid-template-columns: 2fr 1fr; } }
-  .name { font-weight: 700; color: var(--ink); margin: 0 0 0.25rem; }
+  .site-footer { margin-top: 4rem; background: var(--surface); border-top: 4px solid var(--leaf); padding-block: 2.5rem 1.25rem; color: var(--ink-soft); font-size: 0.92rem; }
+  .cols { display: grid; gap: 2rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .cols { grid-template-columns: 1.4fr 1fr 1fr; gap: 3rem; } }
+  .about p { margin: 0 0 0.75rem; max-width: 40ch; }
+  .name { margin-bottom: 1rem !important; }
+  .name img { display: block; height: 52px; width: auto; }
+  .tag { display: block; padding-left: 61px; font-size: 0.8rem; font-weight: 600; color: var(--leaf); letter-spacing: 0.02em; }
+  .note { font-size: 0.85rem; }
+  h2 { font-size: 0.95rem; color: var(--ink); margin: 0 0 0.35rem; }
   ul { list-style: none; padding: 0; margin: 0; }
-  li a { display: inline-flex; min-height: 48px; align-items: center; }
-  .small { font-size: 0.85rem; }
-  .legal { border-top: 1px solid var(--rule); margin-top: 1.5rem; padding-top: 1rem; }
+  li a { display: inline-flex; min-height: 48px; align-items: center; color: var(--ink); }
+  .legal { border-top: 1px solid var(--rule); margin-top: 1.75rem; padding-top: 1rem; font-size: 0.82rem; }
+  .legal p { margin: 0; }
 </style>

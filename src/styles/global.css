@@ -4,18 +4,23 @@
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/700.css";
 
-/* Token thiết kế — xem .claude/skills/medical-frontend-design/SKILL.md */
+/* Token thiết kế — xem .claude/skills/medical-frontend-design/SKILL.md
+   Bảng màu lấy từ bộ nhận diện logo 2026 (Xanh Tin Cậy, Đại Dương, Bầu Trời).
+   Tên biến "leaf" giữ lại để không phải đổi mọi component; giá trị nay là xanh thương hiệu. */
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-ink: #14211c;
-  --color-ink-soft: #3d4b45;
-  --color-paper: #fafbf8;
-  --color-leaf: #0e5a43;
-  --color-leaf-tint: #e3efe8;
-  --color-indigo: #22377a;
-  --color-alarm: #a4161a;
+  --color-ink: #13212e;
+  --color-ink-soft: #3c4b59;
+  --color-paper: #f8fafc;
+  --color-leaf: #17558e;      /* Xanh Tin Cậy, sẫm nhẹ để chữ trắng đạt 7.7:1 */
+  --color-leaf-tint: #e6f0fa;
+  --color-indigo: #154e86;    /* liên kết, luôn gạch chân */
+  --color-alarm: #a4161a;     /* chỉ dùng cho cấp cứu */
   --color-alarm-tint: #fbe9e7;
-  --color-rule: #c9d3cd;
+  --color-rule: #c7d4e1;
+  --color-canvas: #f1f6fb;
+  --color-leaf-deep: #0e2f52; /* Đại Dương */
+  --color-sky: #62c1f5;       /* Bầu Trời — chỉ điểm nhấn trang trí, không dùng cho chữ */
 }
 
 :root {
@@ -23,6 +28,9 @@
   --ink-soft: var(--color-ink-soft);
   --paper: var(--color-paper);
   --surface: #ffffff;
+  --canvas: var(--color-canvas);
+  --leaf-deep: var(--color-leaf-deep);
+  --sky: var(--color-sky);
   --leaf: var(--color-leaf);
   --leaf-tint: var(--color-leaf-tint);
   --indigo: var(--color-indigo);
@@ -31,6 +39,8 @@
   --rule: var(--color-rule);
   --measure: 68ch;
   --radius: 6px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 2px rgb(14 47 82 / 0.06), 0 4px 12px -6px rgb(14 47 82 / 0.14);
   color-scheme: light;
 }
 
@@ -45,26 +55,30 @@ html[data-contrast="high"] {
   --ink-soft: #000;
   --paper: #fff;
   --surface: #fff;
-  --leaf: #003d2b;
+  --leaf: #00336b;
   --leaf-tint: #fff;
   --indigo: #0000b3;
   --alarm: #8a0000;
   --alarm-tint: #fff;
   --rule: #000;
+  --canvas: #fff;
+  --leaf-deep: #001f3f;
+  --sky: #000;
+  --shadow-card: none;
 }
 html[data-contrast="high"] .tk-box { border: 2px solid #000 !important; }
 
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgb(14 90 67 / 0.15);
+  -webkit-tap-highlight-color: rgb(23 85 142 / 0.15);
   scroll-padding-top: 1rem;
 }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.7;
@@ -72,7 +86,7 @@ body {
   touch-action: manipulation;
 }
 
-h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; color: var(--ink); font-weight: 700; }
+h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; color: var(--ink); font-weight: 700; letter-spacing: -0.015em; }
 h2, h3 { scroll-margin-top: 1rem; }
 p, li { text-wrap: pretty; }
 
@@ -82,6 +96,22 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 2px; }
 
 .tk-container { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+@media (min-width: 640px) { .tk-container { width: min(100% - 3rem, 72rem); } }
+
+/* Khối trắng nổi trên nền canvas (phong cách NHS) */
+.tk-panel { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+html[data-contrast="high"] .tk-panel { border: 2px solid #000; }
+
+/* Liên kết hành động: mũi tên tròn + chữ đậm */
+.tk-action { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+.tk-action::before { content: ""; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 1.15rem no-repeat; }
+.tk-action:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* Mũi tên chỉ hướng ở cuối hàng liên kết */
+.tk-chevron { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--leaf-tint); color: var(--leaf); display: inline-grid; place-items: center; }
+
+/* Nhãn khu vực nhỏ phía trên tiêu đề */
+.tk-eyebrow { display: inline-block; margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--leaf); letter-spacing: 0.01em; }
 .tk-measure { max-width: var(--measure); }
 
 .skip-link {
@@ -102,7 +132,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .tk-btn:hover { background: var(--leaf-tint); }
 .tk-btn[aria-pressed="true"], .tk-btn--solid { background: var(--leaf); color: #fff; }
-.tk-btn--solid:hover { background: #0a4433; }
+.tk-btn--solid:hover { background: var(--leaf-deep); border-color: var(--leaf-deep); }
 .tk-btn--alarm { background: var(--alarm); border-color: var(--alarm); color: #fff; }
 .tk-btn--alarm:hover { background: #861114; }
 
@@ -141,6 +171,7 @@ main ol { list-style: decimal; }
   @page { size: A4; margin: 15mm; }
   html { font-size: 11pt !important; }
   body { background: #fff; color: #000; line-height: 1.5; }
+  .tk-panel { box-shadow: none !important; border: 0 !important; }
   .no-print, header[role="banner"] nav, .tk-toolbar, .tk-assistant, .tk-search, footer .no-print, .skip-link { display: none !important; }
   a { color: #000; text-decoration: none; }
   .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }

@@ -9,8 +9,8 @@
   "id": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAFBF8",
-  "theme_color": "#0E5A43",
+  "background_color": "#F1F6FB",
+  "theme_color": "#17558E",
   "categories": ["health", "medical", "education"],
   "icons": [
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },

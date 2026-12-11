@@ -1,8 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORIES } from '../lib/categories';
+import CategoryIcon from '../components/common/CategoryIcon.astro';
+import { CATEGORIES, getCategory } from '../lib/categories';
+import { getReviewer, listPublishedArticles } from '../lib/article-manager';
+import { formatDateVi } from '../lib/text';
 
-export const prerender = true;
+// Dựng lúc chạy: bài vừa được duyệt hiện ngay trên trang chủ
+export const prerender = false;
+Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-revalidate=600');
 
 const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
 const jsonLd = [
@@ -33,6 +38,13 @@ const quick = [
   { label: 'Bị bỏng', href: '/so-cuu-khan-cap#bong' },
   { label: 'Hóc dị vật', href: '/so-cuu-khan-cap#hoc-di-vat' },
 ];
+
+const published = await listPublishedArticles();
+const latest = [...published].sort((a, b) => b.frontmatter.updatedDate.localeCompare(a.frontmatter.updatedDate)).slice(0, 4);
+const latestReviewers = await Promise.all(latest.map((a) => getReviewer(a.frontmatter.medicalReviewer)));
+const countBy = (slug: string) => published.filter((a) => a.frontmatter.category === slug).length;
+// Gợi ý tìm nhanh: chỉ lấy bài đã công khai để không có liên kết gãy
+const popular = published.slice(0, 5).map((a) => ({ href: `/bai-viet/${a.slug}`, label: a.frontmatter.keywords[0] ?? a.frontmatter.title }));
 ---
 <BaseLayout
   title="Tôi Khỏe — kiến thức sức khỏe cộng đồng, bác sĩ thẩm định"
@@ -43,77 +55,218 @@ const quick = [
   <section class="hero" aria-labelledby="hoi">
     <div class="tk-container hero-grid">
       <div class="ask">
+        <p class="tk-eyebrow">Thông tin sức khỏe bằng tiếng Việt, miễn phí</p>
         <h1 id="hoi">Bạn đang lo về điều gì?</h1>
-        <p class="sub">Tìm hướng dẫn sức khỏe viết bằng tiếng Việt dễ hiểu, được bác sĩ thẩm định. Gõ có dấu hay không dấu đều được.</p>
+        <p class="sub">Hướng dẫn chăm sóc sức khỏe dễ hiểu, được bác sĩ thẩm định. Gõ có dấu hay không dấu đều tìm được.</p>
         <form data-search-form role="search" class="search" action="/" method="get">
           <label for="home-q" class="sr-only">Tìm kiếm bài viết</label>
+          <svg class="search-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="home-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ví dụ: đo huyết áp, sot xuat huyet…" />
           <button class="tk-btn tk-btn--solid" type="submit">Tìm</button>
         </form>
-        <p class="alt">Hoặc <button type="button" class="linkish" data-open-assistant>đặt câu hỏi</button> để nhận câu trả lời kèm nguồn từ các bài đã thẩm định.</p>
+        {popular.length > 0 && (
+          <div class="popular">
+            <span class="popular-label" id="tim-nhanh">Tìm nhiều:</span>
+            <ul aria-labelledby="tim-nhanh">{popular.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ul>
+          </div>
+        )}
+        <p class="alt">
+          <button type="button" class="tk-action as-button" data-open-assistant>Đặt câu hỏi cho trợ lý Hỏi - Đáp</button>
+          <span class="alt-note">Câu trả lời trích từ bài đã thẩm định, kèm nguồn.</span>
+        </p>
       </div>
 
-      <aside class="urgent tk-box" aria-labelledby="khan-cap">
-        <h2 id="khan-cap">Đang có người cần cấp cứu?</h2>
-        <a href="tel:115" class="tk-btn tk-btn--alarm big">Gọi 115</a>
-        <p>Trong lúc chờ xe cấp cứu:</p>
-        <ul>{quick.map((q) => <li><a href={q.href}>{q.label}</a></li>)}</ul>
-        <a href="/so-cuu-khan-cap" class="more">Mở cẩm nang sơ cứu đầy đủ (đọc được khi mất mạng)</a>
+      <aside class="care" aria-labelledby="khan-cap">
+        <h2 id="khan-cap" class="care-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z" fill="#fff"/><path d="M12 10v5M12 18h.01" stroke="var(--alarm)" stroke-width="2.6" stroke-linecap="round"/></svg>
+          Đang có người cần cấp cứu?
+        </h2>
+        <div class="care-body">
+          <a href="tel:115" class="tk-btn tk-btn--alarm big">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></svg>
+            Gọi 115
+          </a>
+          <p class="care-sub">Trong lúc chờ xe cấp cứu:</p>
+          <ul class="care-list">{quick.map((q) => (
+            <li><a href={q.href}><span>{q.label}</span><span class="tk-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a></li>
+          ))}</ul>
+          <a href="/so-cuu-khan-cap" class="more">Mở cẩm nang sơ cứu đầy đủ — đọc được cả khi mất mạng</a>
+        </div>
       </aside>
     </div>
   </section>
 
-  <section class="tk-container cats" aria-labelledby="chuyen-muc">
-    <h2 id="chuyen-muc">Chuyên mục</h2>
-    <ul>
-      {CATEGORIES.map((c) => (
-        <li>
-          <a href={`/chuyen-muc/${c.slug}`}>{c.name}</a>
-          <p>{c.description}</p>
-        </li>
-      ))}
+  <section class="assure" aria-label="Cam kết của Tôi Khỏe">
+    <ul class="tk-container assure-list">
+      <li>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg>
+        <span><strong>{published.length} bài đã được bác sĩ thẩm định</strong>, ghi rõ tên và ngày duyệt</span>
+      </li>
+      <li>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/></svg>
+        <span><strong>Đọc được khi mất mạng</strong> với cẩm nang sơ cứu</span>
+      </li>
+      <li>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h7l5 5v11H7z"/><path d="M14 4v5h5M10 13h6M10 16.5h6"/></svg>
+        <span><strong>Miễn phí, mở</strong>: tự do in và chia sẻ (CC BY 4.0)</span>
+      </li>
     </ul>
   </section>
 
-  <section class="tk-container trust" aria-labelledby="quy-trinh">
-    <h2 id="quy-trinh">Vì sao bạn có thể tin bài viết ở đây</h2>
-    <ol>
-      <li><strong>Biên tập.</strong> Bài viết dựa trên hướng dẫn của Tổ chức Y tế Thế giới (WHO), Bộ Y tế và tài liệu khoa học, viết lại bằng ngôn ngữ đời thường.</li>
-      <li><strong>Bác sĩ thẩm định.</strong> Chỉ bài đã được bác sĩ trong <a href="/hoi-dong-chuyen-mon">hội đồng chuyên môn</a> duyệt mới được hiển thị. Tên người duyệt và ngày duyệt ghi rõ trên từng bài.</li>
-      <li><strong>Tái thẩm định định kỳ.</strong> Mỗi bài có hạn duyệt lại, thường là 12 tháng. Bài quá hạn được đánh dấu “Đang chờ tái thẩm định”.</li>
-    </ol>
-    <p class="open">Mã nguồn mở theo Apache 2.0, nội dung theo CC BY 4.0: trạm y tế, trường học và tổ chức cộng đồng được tự do in và chia sẻ. <a href="/giay-phep-mo">Đọc giấy phép mở</a>.</p>
+  <section class="tk-container block" aria-labelledby="chuyen-muc">
+    <div class="block-head">
+      <h2 id="chuyen-muc">Chuyên mục sức khỏe</h2>
+      <p>Chọn chủ đề bạn hoặc người thân đang quan tâm.</p>
+    </div>
+    <ul class="cats tk-panel">
+      {CATEGORIES.map((c) => {
+        const n = countBy(c.slug);
+        return (
+          <li>
+            <a href={`/chuyen-muc/${c.slug}`} class="cat">
+              <span class="cat-ico"><CategoryIcon slug={c.slug} /></span>
+              <span class="cat-text">
+                <span class="cat-name">{c.name}</span>
+                <span class="cat-desc">{c.description}</span>
+                <span class="cat-count">{n > 0 ? `${n} bài đã thẩm định` : 'Đang biên soạn'}</span>
+              </span>
+              <span class="tk-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  {latest.length > 0 && (
+    <section class="tk-container block" aria-labelledby="bai-moi">
+      <div class="block-head">
+        <h2 id="bai-moi">Bài mới được thẩm định</h2>
+        <p>Cập nhật gần đây nhất từ hội đồng chuyên môn.</p>
+      </div>
+      <ol class="latest tk-panel">
+        {latest.map((a, i) => {
+          const cat = getCategory(a.frontmatter.category);
+          const rv = latestReviewers[i];
+          return (
+            <li>
+              {cat && <a class="tk-eyebrow" href={`/chuyen-muc/${cat.slug}`}>{cat.name}</a>}
+              <h3><a href={`/bai-viet/${a.slug}`}>{a.frontmatter.title}</a></h3>
+              <p>{a.frontmatter.description}</p>
+              <p class="meta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                {rv ? `${rv.title} ${rv.name}` : 'Đã thẩm định'} · <time datetime={a.frontmatter.updatedDate}>{formatDateVi(a.frontmatter.updatedDate)}</time>
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )}
+
+  <section class="tk-container block" aria-labelledby="quy-trinh">
+    <div class="trust tk-panel">
+      <div class="block-head">
+        <h2 id="quy-trinh">Vì sao bạn có thể tin bài viết ở đây</h2>
+        <p>Mỗi bài đi qua ba bước trước khi đến tay bạn.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="num" aria-hidden="true">1</span><h3>Biên tập</h3><p>Dựa trên hướng dẫn của Tổ chức Y tế Thế giới (WHO), Bộ Y tế và tài liệu khoa học, viết lại bằng ngôn ngữ đời thường.</p></li>
+        <li><span class="num" aria-hidden="true">2</span><h3>Bác sĩ thẩm định</h3><p>Chỉ bài được bác sĩ trong <a href="/hoi-dong-chuyen-mon">hội đồng chuyên môn</a> duyệt mới hiển thị, ghi rõ tên và ngày duyệt.</p></li>
+        <li><span class="num" aria-hidden="true">3</span><h3>Xem lại định kỳ</h3><p>Mỗi bài có hạn duyệt lại, thường là 12 tháng. Bài quá hạn được đánh dấu “Đang chờ tái thẩm định”.</p></li>
+      </ol>
+      <p class="open">Trạm y tế, trường học và tổ chức cộng đồng được tự do in và chia sẻ. <a href="/giay-phep-mo">Đọc giấy phép mở</a></p>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
+  /* ── Hero ── */
   .hero { background: var(--surface); border-bottom: 1px solid var(--rule); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem 3rem; align-items: start; }
-  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); padding-block: 4rem; gap: 3.5rem; } }
-  h1 { font-size: clamp(2.2rem, 1.3rem + 4.2vw, 3.6rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 1rem; color: var(--leaf); max-width: 14ch; }
-  .sub { font-size: 1.12rem; color: var(--ink-soft); max-width: 40ch; margin: 0 0 1.5rem; }
-  .search { display: flex; gap: 0.5rem; max-width: 36rem; }
-  .search input { flex: 1; min-width: 0; min-height: 56px; padding: 0 1rem; border: 2px solid var(--leaf); border-radius: var(--radius); font-size: 1.05rem; }
-  .search button { min-height: 56px; padding-inline: 1.5rem; }
-  .alt { margin: 1rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
-  .linkish { font: inherit; color: var(--indigo); background: none; border: 0; padding: 0.25rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; min-height: 48px; }
-  .urgent { border: 2px solid var(--alarm); border-radius: 8px; padding: 1.25rem 1.35rem; background: var(--alarm-tint); }
-  .urgent h2 { font-size: 1.2rem; margin: 0 0 0.85rem; color: var(--alarm); }
-  .big { width: 100%; box-sizing: border-box; min-height: 60px; font-size: 1.3rem; }
-  .urgent p { margin: 1rem 0 0.25rem; font-weight: 600; }
-  .urgent ul { margin: 0 0 0.75rem; padding-left: 1.2rem; }
-  .urgent li a { display: flex; align-items: center; min-height: 48px; }
-  .more { font-size: 0.9rem; }
-  .cats { padding-top: 3rem; }
-  .cats h2, .trust h2 { font-size: 1.6rem; margin: 0 0 1rem; }
-  .cats ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 2.5rem; border-top: 2px solid var(--ink); }
-  @media (min-width: 768px) { .cats ul { grid-template-columns: 1fr 1fr; } }
-  .cats li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
-  .cats li a { font-size: 1.15rem; font-weight: 600; }
-  .cats li p { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.93rem; }
-  .trust { padding-top: 3.5rem; }
-  .trust ol { max-width: var(--measure); padding-left: 1.4rem; margin: 0; }
-  .trust li { margin: 0 0 0.75rem; }
-  .trust li::marker { font-weight: 700; color: var(--leaf); }
-  .open { max-width: var(--measure); color: var(--ink-soft); font-size: 0.95rem; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.25rem 2.5rem; align-items: start; }
+  @media (min-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); padding-block: 3.5rem; gap: 3.5rem; } }
+  h1 { font-size: clamp(2.1rem, 1.3rem + 3.6vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.08; margin: 0 0 1rem; color: var(--leaf); max-width: 16ch; }
+  .sub { font-size: 1.15rem; color: var(--ink-soft); max-width: 44ch; margin: 0 0 1.5rem; }
+
+  .search { position: relative; display: flex; gap: 0.5rem; max-width: 38rem; }
+  .search-ico { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--ink-soft); pointer-events: none; }
+  .search input { flex: 1; min-width: 0; min-height: 60px; padding: 0 1rem 0 3rem; border: 2px solid var(--leaf); border-radius: var(--radius-lg); font-size: 1.05rem; }
+  .search input:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .search button { min-height: 60px; padding-inline: 1.6rem; border-radius: var(--radius-lg); font-size: 1.05rem; }
+
+  .popular { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 1rem; max-width: 38rem; }
+  .popular-label { font-size: 0.9rem; color: var(--ink-soft); }
+  .popular ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; }
+  .popular a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.9rem; border-radius: 999px; background: var(--leaf-tint); color: var(--leaf); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+  .popular a:hover { text-decoration: underline; }
+
+  .alt { margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+  .as-button { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: left; }
+  .alt-note { font-size: 0.9rem; color: var(--ink-soft); }
+
+  /* ── Thẻ cấp cứu (care card) ── */
+  .care { border-radius: var(--radius-lg); overflow: hidden; border: 2px solid var(--alarm); background: var(--surface); box-shadow: var(--shadow-card); }
+  .care-head { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.9rem 1.25rem; background: var(--alarm); color: #fff; font-size: 1.2rem; }
+  .care-body { padding: 1.25rem; }
+  .big { width: 100%; box-sizing: border-box; min-height: 64px; font-size: 1.4rem; border-radius: var(--radius-lg); }
+  .care-sub { margin: 1.1rem 0 0.25rem; font-weight: 700; }
+  .care-list { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+  .care-list li + li { border-top: 1px solid var(--rule); }
+  .care-list a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 52px; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .care-list a:hover span:first-child { text-decoration: underline; }
+  .care-list .tk-chevron { background: var(--alarm-tint); color: var(--alarm); }
+  .more { font-size: 0.9rem; display: inline-flex; min-height: 48px; align-items: center; }
+
+  /* ── Cam kết ── */
+  .assure { background: var(--leaf-tint); }
+  .assure-list { list-style: none; margin-block: 0; padding: 0.9rem 0; display: grid; gap: 0.6rem 2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 768px) { .assure-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .assure-list li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.95rem; color: var(--ink); }
+  .assure-list svg { flex: none; color: var(--leaf); }
+
+  /* ── Khối nội dung ── */
+  .block { padding-top: 3rem; }
+  .block-head { margin-bottom: 1.25rem; }
+  .block-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.9rem); margin: 0 0 0.25rem; }
+  .block-head p { margin: 0; color: var(--ink-soft); }
+
+  /* Chuyên mục: một khối trắng, chia hàng có đường kẻ */
+  .cats { list-style: none; margin: 0; padding: 0.5rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2.5rem; }
+  @media (min-width: 768px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.75rem 1.75rem; } }
+  .cats li { border-bottom: 1px solid var(--rule); }
+  .cats li:last-child { border-bottom: 0; }
+  @media (min-width: 768px) { .cats li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } }
+  .cat { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 0; text-decoration: none; color: var(--ink); }
+  .cat-ico { flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--leaf-tint); color: var(--leaf); display: grid; place-items: center; }
+  .cat-text { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
+  .cat-name { font-weight: 700; font-size: 1.12rem; color: var(--indigo); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; }
+  .cat:hover .cat-name { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  .cat-desc { font-size: 0.93rem; color: var(--ink-soft); }
+  .cat-count { font-size: 0.82rem; font-weight: 600; color: var(--leaf); }
+  .cat .tk-chevron { margin-top: 0.6rem; }
+
+  /* Bài mới: danh sách có đường kẻ trong một khối trắng */
+  .latest { list-style: none; margin: 0; padding: 0.5rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2.5rem; }
+  @media (min-width: 768px) { .latest { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.75rem 1.75rem; } }
+  .latest li { padding: 1rem 0 1.1rem; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; }
+  .latest li:last-child { border-bottom: 0; }
+  @media (min-width: 768px) { .latest li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } }
+  .latest .tk-eyebrow { text-decoration: none; align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; margin: -0.5rem 0 -0.5rem; }
+  .latest .tk-eyebrow:hover { text-decoration: underline; }
+  .latest h3 { font-size: 1.2rem; margin: 0 0 0.4rem; }
+  .latest p { margin: 0 0 0.6rem; color: var(--ink-soft); font-size: 0.95rem; }
+  .latest .meta { margin: auto 0 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--leaf); font-weight: 600; }
+
+  /* Quy trình */
+  .trust { padding: 1.75rem 1.5rem; }
+  @media (min-width: 768px) { .trust { padding: 2.25rem 2.5rem; } }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); counter-reset: none; }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+  .num { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--leaf); color: #fff; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.6rem; }
+  .steps h3 { font-size: 1.1rem; margin: 0 0 0.3rem; }
+  .steps p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .open { margin: 1.75rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.95rem; }
+
+  html[data-contrast="high"] .care-head { background: #000; }
+  html[data-contrast="high"] .assure { border-block: 2px solid #000; }
 </style>

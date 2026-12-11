@@ -76,9 +76,11 @@ if (fm.faq.length) {
   <div class="tk-container layout">
     <article class="main" aria-labelledby="tieu-de">
       <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: category.name, href: `/chuyen-muc/${category.slug}` }, { name: fm.title, href: `/bai-viet/${article.slug}` }]} />
-      <p class="kicker"><a href={`/chuyen-muc/${category.slug}`}>{category.name}</a></p>
-      <h1 id="tieu-de">{fm.title}</h1>
-      <p class="lede">{fm.description}</p>
+      <header class="art-head">
+        <p class="kicker"><a href={`/chuyen-muc/${category.slug}`}>{category.name}</a></p>
+        <h1 id="tieu-de">{fm.title}</h1>
+        <p class="lede">{fm.description}</p>
+      </header>
       <ReviewerBadge reviewer={reviewer} author={fm.author} lastReviewedDate={fm.lastReviewedDate} nextReviewDue={fm.nextReviewDue} updatedDate={fm.updatedDate} overdue={overdue} />
       <PlainSummary items={fm.plainSummary} />
       <EmergencyRedFlags items={fm.redFlags} />
@@ -139,32 +141,45 @@ if (fm.faq.length) {
 </BaseLayout>
 
 <style>
-  .layout { display: grid; gap: 2.5rem; padding-top: 1.5rem; }
-  @media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr) 17rem; } }
-  .main { min-width: 0; }
-  .kicker { margin: 0; font-size: 0.9rem; font-weight: 600; }
-  .kicker a { color: var(--leaf); }
-  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0.25rem 0 0.75rem; max-width: 24ch; letter-spacing: -0.015em; }
-  .lede { font-size: 1.12rem; color: var(--ink-soft); max-width: var(--measure); margin: 0; }
-  .toc { max-width: var(--measure); margin: 1.5rem 0; }
+  .layout { display: grid; gap: 2.5rem; padding-top: 1.25rem; }
+  @media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr) 18rem; gap: 3rem; } }
+  .main { min-width: 0; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 1rem 1.1rem 1.75rem; }
+  @media (min-width: 640px) { .main { padding: 1.5rem 2.25rem 2.5rem; } }
+  @media (min-width: 1024px) { .main { padding: 2rem 3rem 3rem; } }
+  html[data-contrast="high"] .main { border: 2px solid #000; }
+  .art-head { padding-bottom: 0.25rem; }
+  .kicker { margin: 0; font-size: 0.9rem; font-weight: 700; }
+  .kicker a { color: var(--leaf); text-decoration: none; display: inline-flex; align-items: center; min-height: 48px; }
+  .kicker a:hover { text-decoration: underline; }
+  h1 { font-size: clamp(1.777rem, 1.2rem + 2.4vw, 2.6rem); margin: 0 0 0.75rem; max-width: 24ch; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { font-size: 1.15rem; color: var(--ink-soft); max-width: var(--measure); margin: 0; }
+  .toc { max-width: var(--measure); margin: 2rem 0; padding: 1rem 1.25rem; border-left: 4px solid var(--leaf); background: var(--canvas); border-radius: 0 var(--radius) var(--radius) 0; }
   .toc h2 { font-size: 1rem; margin: 0 0 0.25rem; }
   .toc ol { margin: 0; padding-left: 1.3rem; }
-  .toc li { margin: 0.15rem 0; }
+  .toc li { margin: 0; }
+  .toc li::marker { color: var(--leaf); font-weight: 700; }
   .toc a { display: flex; align-items: center; min-height: 48px; }
-  .faq, .refs { max-width: var(--measure); margin-top: 2.5rem; }
+  .faq, .refs { max-width: var(--measure); margin-top: 3rem; }
   .faq h2, .refs h2 { font-size: 1.45rem; }
   details { border-bottom: 1px solid var(--rule); }
-  summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; padding: 0.5rem 0; }
+  details:first-of-type { border-top: 1px solid var(--rule); }
+  summary { cursor: pointer; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; padding: 0.5rem 0; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--leaf-tint); color: var(--leaf); font-size: 1.3rem; font-weight: 700; line-height: 1; }
+  details[open] summary::after { content: "−"; }
   summary:hover { color: var(--leaf); }
   details p { margin: 0 0 1rem; }
   .refs ol { padding-left: 1.3rem; font-size: 0.92rem; }
   .refs li { margin: 0.4rem 0; overflow-wrap: anywhere; }
   .icd { font-size: 0.88rem; color: var(--ink-soft); max-width: var(--measure); }
   .license { font-size: 0.85rem; color: var(--ink-soft); max-width: var(--measure); }
-  .related { align-self: start; position: sticky; top: 1rem; border-top: 4px solid var(--leaf); padding-top: 0.75rem; }
-  .related h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+  .related { align-self: start; position: sticky; top: 1rem; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); border-top: 4px solid var(--leaf); padding: 1rem 1.25rem 1.25rem; }
+  html[data-contrast="high"] .related { border: 2px solid #000; }
+  .related h2 { font-size: 1.05rem; margin: 0 0 0.25rem; }
   .related ul { list-style: none; padding: 0; margin: 0 0 1rem; }
   .related li { border-bottom: 1px solid var(--rule); }
-  .related li a { display: block; padding: 0.6rem 0; font-size: 0.95rem; }
+  .related li a { display: flex; align-items: center; min-height: 48px; padding: 0.4rem 0; font-size: 0.95rem; }
+  .related .tk-btn { width: 100%; box-sizing: border-box; }
   @media (max-width: 1023px) { .related { position: static; } }
+  @media print { .main { box-shadow: none; padding: 0; border: 0 !important; } .toc { display: none; } }
 </style>

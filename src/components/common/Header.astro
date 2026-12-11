@@ -1,32 +1,50 @@
 ---
 import { CATEGORIES } from '../../lib/categories';
+import CategoryIcon from './CategoryIcon.astro';
 const path = Astro.url.pathname;
 ---
 <header role="banner" class="site-header">
   <div class="tk-container bar">
     <a href="/" class="brand" aria-label="Tôi Khỏe — trang chủ">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <rect width="34" height="34" rx="7" fill="var(--leaf)" />
-        <path d="M17 8c-5 5-7 9-7 12a7 7 0 0 0 14 0c0-3-2-7-7-12Z" fill="#fff" />
-        <path d="M17 15v9M12.5 19.5h9" stroke="var(--leaf)" stroke-width="2.4" stroke-linecap="round" />
-      </svg>
-      <span class="brand-name">Tôi Khỏe</span>
+      <picture>
+        <source media="(max-width: 339px)" srcset="/icons/icon.svg" width="44" height="44" />
+        <img src="/brand/logo-notag.svg" alt="" width="195" height="52" class="logo" decoding="async" fetchpriority="high" />
+      </picture>
+      <span class="brand-tag">Sức khoẻ cho mọi nhà</span>
     </a>
+
+    <button type="button" class="search-trigger" data-open-search aria-haspopup="dialog">
+      <span class="search-placeholder">Tìm bệnh, triệu chứng, cách chăm sóc…</span>
+      <span class="search-label-mobile">Tìm kiếm</span>
+      <span class="search-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+    </button>
+
     <div class="actions">
-      <button type="button" class="tk-btn search-trigger" data-open-search aria-haspopup="dialog">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span>Tìm kiếm</span><kbd class="kbd" aria-hidden="true">Ctrl&nbsp;K</kbd>
+      <button type="button" class="hd-btn ask-trigger" data-open-assistant aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/></svg>
+        Hỏi đáp
       </button>
-      <button type="button" class="tk-btn ask-trigger" data-open-assistant aria-haspopup="dialog">Hỏi đáp</button>
-      <a href="tel:115" class="tk-btn tk-btn--alarm call">Gọi 115</a>
+      <a href="tel:115" class="hd-btn call">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></svg>
+        Gọi 115
+      </a>
     </div>
   </div>
+
   <nav aria-label="Chính" class="nav">
     <div class="tk-container">
       <ul>
-        <li><a href="/so-cuu-khan-cap" class="nav-emergency" aria-current={path.startsWith('/so-cuu-khan-cap') ? 'page' : undefined}>Sơ cứu khẩn cấp</a></li>
+        <li>
+          <a href="/so-cuu-khan-cap" class="nav-emergency" aria-current={path.startsWith('/so-cuu-khan-cap') ? 'page' : undefined}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z" fill="currentColor"/><path d="M12 10v5M12 18h.01" stroke="var(--leaf-deep)" stroke-width="2.6" stroke-linecap="round"/></svg>
+            Sơ cứu khẩn cấp
+          </a>
+        </li>
         {CATEGORIES.map((c) => (
-          <li><a href={`/chuyen-muc/${c.slug}`} aria-current={path === `/chuyen-muc/${c.slug}` ? 'page' : undefined}>{c.short}</a></li>
+          <li><a href={`/chuyen-muc/${c.slug}`} aria-current={path === `/chuyen-muc/${c.slug}` ? 'page' : undefined}><CategoryIcon slug={c.slug} size={18} />{c.short}</a></li>
         ))}
       </ul>
     </div>
@@ -34,23 +52,78 @@ const path = Astro.url.pathname;
 </header>
 
 <style>
-  .site-header { background: var(--surface); border-bottom: 1px solid var(--rule); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.65rem; flex-wrap: wrap; }
-  .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); min-height: 48px; }
-  .brand-name { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; }
-  .actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-  .kbd { font: inherit; font-size: 0.72rem; font-weight: 500; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35rem; opacity: 0.75; }
-  .call { letter-spacing: 0.01em; }
-  .nav { border-top: 1px solid var(--rule); }
-  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.25rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.7rem; white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; border-bottom: 3px solid transparent; }
-  .nav a:hover { border-bottom-color: var(--rule); }
-  .nav a[aria-current="page"] { border-bottom-color: var(--leaf); color: var(--leaf); font-weight: 600; }
-  .nav-emergency { color: var(--alarm) !important; font-weight: 600 !important; }
-  @media (max-width: 639px) {
-    .kbd { display: none; }
-    .search-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .actions { width: 100%; }
-    .actions > * { flex: 1 1 auto; white-space: nowrap; padding-inline: 0.75rem; }
+  .site-header { background: var(--surface); color: var(--ink); }
+  .bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 2rem; padding-block: 0.9rem; }
+
+  .brand { display: inline-grid; justify-items: start; gap: 0.1rem; text-decoration: none; min-height: 48px; align-content: center; }
+  .brand picture { display: block; line-height: 0; }
+  .logo { display: block; height: 52px; width: auto; }
+  /* Khẩu hiệu bằng chữ thật, thẳng hàng với chữ TOIKHOE (bắt đầu ở 234/748 bề ngang logo) */
+  .brand-tag { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.03em; color: var(--leaf); padding-left: 61px; white-space: nowrap; }
+
+  /* Ô tìm kiếm giả: mở hộp thoại tìm kiếm */
+  .search-trigger {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 34rem; justify-self: center;
+    min-height: 52px; padding: 0 0.4rem 0 1.1rem; border: 2px solid var(--rule); border-radius: 999px;
+    background: var(--canvas); color: var(--ink-soft); font: inherit; font-size: 0.95rem; cursor: text; text-align: left;
+    transition: border-color 120ms ease, background-color 120ms ease;
   }
+  .search-trigger:hover { border-color: var(--leaf); background: var(--surface); }
+  .search-placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search-label-mobile { display: none; }
+  .search-icon { flex: none; order: 3; width: 40px; height: 40px; border-radius: 50%; background: var(--leaf); color: #fff; display: grid; place-items: center; }
+  .kbd { flex: none; font: inherit; font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); border: 1px solid var(--rule); background: var(--surface); border-radius: 4px; padding: 0 0.35rem; }
+
+  .actions { display: flex; gap: 0.6rem; align-items: center; }
+  .hd-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 48px; padding: 0 1rem;
+    border: 2px solid var(--leaf); border-radius: var(--radius); background: var(--surface); color: var(--leaf);
+    font: inherit; font-weight: 600; font-size: 0.95rem; text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background-color 120ms ease;
+  }
+  .hd-btn:hover { background: var(--leaf-tint); }
+  .call { background: var(--alarm); border-color: var(--alarm); color: #fff; }
+  .call:hover { background: #861114; border-color: #861114; }
+
+  .nav { background: var(--leaf); }
+  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.15rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .nav ul::-webkit-scrollbar { display: none; }
+  .nav a {
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 48px; padding: 0 0.8rem; white-space: nowrap;
+    color: #fff; text-decoration: none; font-size: 0.92rem; font-weight: 500; border-bottom: 4px solid transparent; border-top: 4px solid transparent;
+  }
+  .nav a:hover { background: var(--leaf-deep); }
+  .nav a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .nav a[aria-current="page"] { border-bottom-color: #fff; font-weight: 700; background: var(--leaf-deep); }
+  .nav-emergency { font-weight: 700 !important; }
+
+  @media (max-width: 1023px) {
+    .bar { grid-template-columns: minmax(0, 1fr) auto; }
+    .search-trigger { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  }
+  @media (max-width: 639px) {
+    .bar { gap: 0.75rem; padding-block: 0.6rem 0.75rem; }
+    .logo { height: 42px; }
+    .brand-tag { display: none; }
+    .kbd { display: none; }
+    .hd-btn { padding: 0 0.7rem; font-size: 0.9rem; }
+    .ask-trigger svg { display: none; }
+  }
+  @media (max-width: 419px) {
+    .bar { column-gap: 0.5rem; }
+    .actions { gap: 0.5rem; }
+    .hd-btn { padding: 0 0.55rem; font-size: 0.85rem; }
+    .call svg { display: none; }
+    .logo { height: 36px; }
+  }
+  /* Màn hình rất hẹp: chỉ còn biểu tượng (qua <picture>), link vẫn có aria-label */
+  @media (max-width: 339px) { .logo { height: 44px; } }
+  @media (max-width: 379px) {
+    .search-placeholder { display: none; }
+    .search-label-mobile { display: block; flex: 1; }
+  }
+
+  html[data-contrast="high"] .site-header { border-bottom: 2px solid #000; }
+  html[data-contrast="high"] .nav { background: #000; }
+  html[data-contrast="high"] .search-icon { background: #000; }
 </style>

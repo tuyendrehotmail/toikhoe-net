@@ -15,17 +15,24 @@ Skill này cụ thể hóa `frontend-design` (anthropics/skills), `web-design-gu
 
 ## 2. Token thiết kế (bắt buộc dùng qua biến CSS, không hard-code hex trong component)
 
-| Token | Hex | Vai trò | Tương phản trên nền `--paper` |
+Bảng màu lấy từ bộ nhận diện logo 2026 (`TOIKHOE-Logo-2026.pdf`: Đại Dương #0E2F52, Xanh Tin Cậy #1B5F9E, Xanh Sống #2E8AD1, Bầu Trời #62C1F5, Nhịp Tim #E5383B). Tên biến `--leaf*` giữ nguyên để không phải đổi component; giá trị là xanh thương hiệu.
+
+| Token | Hex | Vai trò | Tương phản trên nền trắng |
 |---|---|---|---|
-| `--ink` | `#14211C` | Chữ chính | 16.0:1 (AAA) |
-| `--ink-soft` | `#3D4B45` | Chữ phụ, metadata | 8.8:1 (AAA) |
-| `--paper` | `#FAFBF8` | Nền trang (trắng hơi lạnh, không phải kem) | — |
-| `--leaf` | `#0E5A43` | Màu nhận diện "lá dong": tiêu đề khối, nút chính | 7.9:1 (AAA); chữ trắng trên nền này 8.2:1 |
-| `--leaf-tint` | `#E3EFE8` | Nền khối tóm tắt, thẻ chuyên mục | — |
-| `--indigo` | `#22377A` | Liên kết (vải chàm) — luôn gạch chân | 10.7:1 (AAA) |
-| `--alarm` | `#A4161A` | **Chỉ** dùng cho cấp cứu / dấu hiệu nguy hiểm | 7.5:1 (AAA); chữ trắng trên nền này 7.8:1 |
+| `--ink` | `#13212E` | Chữ chính | 16.4:1 (AAA) |
+| `--ink-soft` | `#3C4B59` | Chữ phụ, metadata | 9.0:1 (AAA) |
+| `--paper` / `--surface` | `#F8FAFC` / `#FFFFFF` | Nền khối nội dung | — |
+| `--canvas` | `#F1F6FB` | Nền trang phía sau khối trắng | — |
+| `--leaf` | `#17558E` | Màu thương hiệu (Xanh Tin Cậy sẫm nhẹ): tiêu đề khối, nút chính, thanh menu | 7.7:1 (AAA); chữ trắng trên nền này 7.7:1 |
+| `--leaf-deep` | `#0E2F52` | Đại Dương: hover, mục menu đang chọn | chữ trắng 13.6:1 |
+| `--leaf-tint` | `#E6F0FA` | Nền khối tóm tắt, biểu tượng chuyên mục | — |
+| `--indigo` | `#154E86` | Liên kết — luôn gạch chân | 8.5:1 (AAA) |
+| `--alarm` | `#A4161A` | **Chỉ** dùng cho cấp cứu / dấu hiệu nguy hiểm | 7.75:1 (AAA) |
 | `--alarm-tint` | `#FBE9E7` | Nền khối "Khi nào cần đi viện ngay" | — |
-| `--rule` | `#C9D3CD` | Đường kẻ, viền | (trang trí) |
+| `--rule` | `#C7D4E1` | Đường kẻ, viền | (trang trí) |
+| `--sky` | `#62C1F5` | Bầu Trời — chỉ trong logo/minh họa, **không** dùng cho chữ (2.0:1) | — |
+
+Logo: `public/brand/logo.svg` (đủ khẩu hiệu), `logo-notag.svg` (đầu trang, khẩu hiệu viết bằng chữ HTML vì quá nhỏ khi cao < 80px), `logo-white*.svg` chỉ đặt trên nền `--leaf-deep`. Màu đỏ tim #E5383B chỉ nằm trong logo, không dùng làm màu giao diện (tương phản 4.2:1, dễ lẫn với tín hiệu cấp cứu).
 
 Chế độ **Tương phản cao** đổi sang nền `#FFFFFF`, chữ `#000000`, liên kết `#0000B3`, viền 2px đen; bỏ toàn bộ nền tint.
 

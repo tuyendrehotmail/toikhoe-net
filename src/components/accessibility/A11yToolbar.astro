@@ -2,7 +2,13 @@
 /** Thanh trợ năng cố định: cỡ chữ, tương phản cao, in A4. Trạng thái lưu trong localStorage. */
 ---
 <div class="tk-toolbar no-print" role="region" aria-label="Công cụ hỗ trợ đọc">
-  <div class="tk-container inner">
+  <div class="tk-container top">
+    <p class="hello">Trang thông tin sức khỏe cộng đồng · Cấp cứu gọi <a href="tel:115">115</a></p>
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="tk-a11y-panel">
+      <span aria-hidden="true" class="aa">Aa</span> Cỡ chữ &amp; hiển thị
+    </button>
+  </div>
+  <div class="tk-container inner" id="tk-a11y-panel">
     <div class="group" role="group" aria-labelledby="tk-fs-label">
       <span id="tk-fs-label" class="label">Cỡ chữ</span>
       <button type="button" class="opt" data-fontsize="md" aria-pressed="true">Tiêu chuẩn</button>
@@ -36,15 +42,34 @@
     sync();
   });
   document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  const toggle = document.querySelector<HTMLButtonElement>('.tk-toolbar .toggle');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.closest('.tk-toolbar')?.toggleAttribute('data-open', open);
+  });
   sync();
 </script>
 
 <style>
-  .tk-toolbar { background: var(--leaf-tint); border-bottom: 1px solid var(--rule); font-size: 0.85rem; }
-  .inner { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; justify-content: flex-end; align-items: center; padding-block: 0.2rem; }
-  .group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .tk-toolbar { background: var(--canvas); border-bottom: 1px solid var(--rule); font-size: 0.85rem; color: var(--ink-soft); }
+  .top { display: none; }
+  .inner { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; justify-content: flex-end; align-items: center; }
+  .group { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
   .label { color: var(--ink-soft); margin-right: 0.25rem; }
-  .opt { min-height: 48px; min-width: 48px; padding: 0 0.6rem; background: transparent; border: 0; border-radius: 4px; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
+  .opt { min-height: 48px; min-width: 48px; padding: 0 0.65rem; background: transparent; border: 0; border-radius: 999px; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
   .opt:hover { text-decoration-color: currentColor; }
   .opt[aria-pressed="true"] { background: var(--leaf); color: #fff; font-weight: 600; }
+  .opt[aria-pressed="true"]:hover { text-decoration-color: transparent; }
+
+  /* Điện thoại: thu gọn sau nút "Cỡ chữ & hiển thị" */
+  @media (max-width: 639px) {
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .hello { margin: 0; font-size: 0.8rem; }
+    .toggle { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0 0.25rem; border: 0; background: none; font: inherit; font-weight: 600; color: var(--leaf); cursor: pointer; white-space: nowrap; }
+    .aa { font-weight: 700; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 0.25rem; line-height: 1.3; }
+    .inner { display: none; justify-content: flex-start; padding-bottom: 0.4rem; }
+    .tk-toolbar[data-open] .inner { display: flex; }
+  }
+  @media (max-width: 379px) { .hello { display: none; } .top { justify-content: flex-end; } }
 </style>

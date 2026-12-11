@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import CategoryIcon from '../../components/common/CategoryIcon.astro';
 import { getCategory } from '../../lib/categories';
 import { getReviewer, isReviewOverdue, listPublishedArticles } from '../../lib/article-manager';
 import { formatDateVi } from '../../lib/text';
@@ -35,18 +36,28 @@ const jsonLd = [
 Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 <BaseLayout title={`${category.name}: hướng dẫn sức khỏe đã thẩm định`} description={category.description} jsonLd={jsonLd}>
+  <div class="band">
+    <div class="tk-container">
+      <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: category.name, href: `/chuyen-muc/${category.slug}` }]} />
+      <div class="head">
+        <span class="ico"><CategoryIcon slug={category.slug} size={34} /></span>
+        <div>
+          <h1>{category.name}</h1>
+          <p class="lede">{category.description}</p>
+          <p class="count">{articles.length > 0 ? `${articles.length} bài đã được bác sĩ thẩm định` : 'Đang biên soạn'}</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="tk-container page">
-    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: category.name, href: `/chuyen-muc/${category.slug}` }]} />
-    <h1>{category.name}</h1>
-    <p class="lede">{category.description}</p>
 
     {articles.length === 0 ? (
-      <div class="empty">
+      <div class="empty tk-panel">
         <p>Chuyên mục này chưa có bài viết đã được thẩm định.</p>
         <p>Bạn có thể đọc <a href="/so-cuu-khan-cap">cẩm nang sơ cứu khẩn cấp</a> hoặc <a href="/gioi-thieu#dong-gop">đóng góp bài viết</a>.</p>
       </div>
     ) : (
-      <ol class="list">
+      <ol class="list tk-panel">
         {articles.map((a, i) => (
           <li>
             <h2><a href={`/bai-viet/${a.slug}`}>{a.frontmatter.title}</a></h2>
@@ -62,14 +73,21 @@ Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-rev
   </div>
 </BaseLayout>
 <style>
-  .page { padding-top: 1.5rem; }
-  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.5rem; }
-  .lede { color: var(--ink-soft); font-size: 1.1rem; max-width: var(--measure); margin: 0 0 2rem; }
-  .list { list-style: none; padding: 0; margin: 0; max-width: 50rem; border-top: 2px solid var(--ink); }
+  .band { background: var(--surface); border-bottom: 1px solid var(--rule); padding: 0.5rem 0 2rem; }
+  .head { display: flex; gap: 1.25rem; align-items: flex-start; }
+  .ico { flex: none; width: 4rem; height: 4rem; border-radius: 50%; background: var(--leaf-tint); color: var(--leaf); display: grid; place-items: center; margin-top: 0.25rem; }
+  @media (max-width: 639px) { .ico { display: none; } }
+  h1 { font-size: clamp(1.777rem, 1.2rem + 2.4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 0.5rem; }
+  .lede { color: var(--ink-soft); font-size: 1.12rem; max-width: var(--measure); margin: 0 0 0.5rem; }
+  .count { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--leaf); }
+  .page { padding-top: 2rem; }
+  .list { list-style: none; margin: 0; padding: 0.25rem 1.25rem; max-width: 52rem; }
+  @media (min-width: 640px) { .list { padding: 0.5rem 2rem; } }
   .list li { padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+  .list li:last-child { border-bottom: 0; }
   .list h2 { font-size: 1.25rem; margin: 0 0 0.35rem; }
-  .list p { margin: 0 0 0.35rem; max-width: var(--measure); }
-  .meta { font-size: 0.85rem; color: var(--ink-soft); }
-  .due { margin-left: 0.5rem; font-weight: 600; color: #6b4600; }
-  .empty { border: 1px dashed var(--rule); padding: 1.25rem; border-radius: var(--radius); max-width: var(--measure); }
+  .list p { margin: 0 0 0.35rem; max-width: var(--measure); color: var(--ink-soft); }
+  .meta { font-size: 0.85rem; color: var(--leaf) !important; font-weight: 600; }
+  .due { margin-left: 0.5rem; font-weight: 700; color: #6b4600; }
+  .empty { padding: 1.25rem 1.5rem; max-width: var(--measure); }
 </style>
