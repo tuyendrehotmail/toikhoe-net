@@ -3,7 +3,7 @@
 # nextReviewDue, reviewStatus=medically_approved) CHỈ thực hiện qua POST /api/v1/admin/articles/{slug}/approve.
 backend:
   name: github
-  repo: OWNER/toikhoe-net # TODO: đổi thành repo thật
+  repo: tuyendrehotmail/toikhoe-net
   branch: main
   base_url: https://toikhoe.net # máy chủ OAuth (ví dụ decap-proxy) — cấu hình khi triển khai
 # Chạy cục bộ: npx decap-server (cổng 8081) rồi mở http://localhost:4321/admin/
