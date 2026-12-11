@@ -49,6 +49,8 @@ Tự động `git commit` sau mỗi thay đổi hoạt động khi `CONTENT_DIR`
 
 ## Admin API
 
+> Biên tập viên và bác sĩ thẩm định: xem **[Hướng dẫn quản trị nội dung](docs/huong-dan-quan-tri.md)** (quy trình duyệt, hồ sơ người thẩm định, lệnh PowerShell có sẵn).
+
 Tài liệu OpenAPI 3.1: **`https://toikhoe.net/api/v1/openapi.json`** (dán vào Swagger UI / Postman / Insomnia).
 
 ### Xác thực & vai trò
