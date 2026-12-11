@@ -16,6 +16,6 @@ const { items } = Astro.props;
   .crumbs ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
   .crumbs li { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
   .crumbs li + li::before { content: "›"; color: var(--ink-soft); }
-  .crumbs a { color: var(--ink-soft); }
+  .crumbs a { color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 48px; }
   .crumbs span { overflow-wrap: anywhere; }
 </style>
