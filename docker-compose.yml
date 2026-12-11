@@ -1,7 +1,10 @@
 # Chạy: cp .env.example .env  (điền TOIKHOE_ADMIN_API_KEY)  →  docker compose up -d --build
 services:
   toikhoe:
-    build: .
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:-https://toikhoe.net}
     image: toikhoe-net:latest
     container_name: toikhoe
     restart: unless-stopped

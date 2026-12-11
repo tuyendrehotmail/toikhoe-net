@@ -1,0 +1,32 @@
+# Triển khai lên VPS có tên miền thật, HTTPS tự động qua Caddy.
+# Chạy:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Xem hướng dẫn đầy đủ: deploy/README.md
+services:
+  toikhoe:
+    # Trên VPS chỉ Caddy được nói chuyện với ứng dụng; không mở cổng 4321 ra ngoài.
+    ports: !reset []
+    expose:
+      - "4321"
+
+  caddy:
+    image: caddy:2
+    container_name: toikhoe-caddy
+    restart: unless-stopped
+    depends_on:
+      - toikhoe
+    environment:
+      DOMAIN: ${DOMAIN:-toikhoe.net}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # chứng chỉ HTTPS — giữ lại khi dựng lại
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy_data:
+  caddy_config:

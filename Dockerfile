@@ -8,6 +8,9 @@ RUN npm ci --no-audit --no-fund
 
 FROM deps AS build
 WORKDIR /app
+# Tên miền dùng cho sitemap, canonical, JSON-LD lúc build
+ARG SITE_URL=https://toikhoe.net
+ENV SITE_URL=$SITE_URL
 COPY . .
 # Build Astro + kiểm tra schema mọi bài viết + lập chỉ mục Pagefind ban đầu
 RUN npm run build
