@@ -1,0 +1,22 @@
+# Chạy: cp .env.example .env  (điền TOIKHOE_ADMIN_API_KEY)  →  docker compose up -d --build
+services:
+  toikhoe:
+    build: .
+    image: toikhoe-net:latest
+    container_name: toikhoe
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      CONTENT_DIR: /app/src/content
+      DATA_DIR: /app/data
+      TRUST_PROXY: "true"
+    ports:
+      - "127.0.0.1:4321:4321" # đặt sau reverse proxy (Caddy/Nginx) có HTTPS cho toikhoe.net
+    volumes:
+      # Nội dung bài viết & nhật ký nằm ngoài container: sửa qua API/CMS không mất khi build lại ảnh.
+      - ./src/content:/app/src/content
+      - ./data:/app/data
+    security_opt:
+      - no-new-privileges:true

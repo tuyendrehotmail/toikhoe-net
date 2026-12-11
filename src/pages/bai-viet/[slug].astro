@@ -1,0 +1,20 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPublishedArticle, getReviewer, isReviewOverdue, listPublishedArticles } from '../../lib/article-manager';
+import { analyzeMarkdown, renderMarkdown } from '../../lib/markdown';
+
+export const prerender = false; // render động: bài vừa duyệt qua API hiển thị ngay
+
+const article = await getPublishedArticle(Astro.params.slug ?? '');
+if (!article) return Astro.rewrite('/404');
+
+const [html, reviewer, all] = await Promise.all([renderMarkdown(article.body), getReviewer(article.frontmatter.medicalReviewer), listPublishedArticles()]);
+const { headings } = analyzeMarkdown(article.body);
+const related = all
+  .filter((a) => a.frontmatter.category === article.frontmatter.category && a.slug !== article.slug)
+  .slice(0, 5)
+  .map((a) => ({ slug: a.slug, title: a.frontmatter.title }));
+
+Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-revalidate=600');
+---
+<ArticleLayout article={article} html={html} headings={headings} reviewer={reviewer} overdue={isReviewOverdue(article.frontmatter)} related={related} />

@@ -1,0 +1,56 @@
+---
+import { CATEGORIES } from '../../lib/categories';
+const path = Astro.url.pathname;
+---
+<header role="banner" class="site-header">
+  <div class="tk-container bar">
+    <a href="/" class="brand" aria-label="Tôi Khỏe — trang chủ">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="7" fill="var(--leaf)" />
+        <path d="M17 8c-5 5-7 9-7 12a7 7 0 0 0 14 0c0-3-2-7-7-12Z" fill="#fff" />
+        <path d="M17 15v9M12.5 19.5h9" stroke="var(--leaf)" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      <span class="brand-name">Tôi Khỏe</span>
+    </a>
+    <div class="actions">
+      <button type="button" class="tk-btn search-trigger" data-open-search aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Tìm kiếm</span><kbd class="kbd" aria-hidden="true">Ctrl&nbsp;K</kbd>
+      </button>
+      <button type="button" class="tk-btn ask-trigger" data-open-assistant aria-haspopup="dialog">Hỏi đáp</button>
+      <a href="tel:115" class="tk-btn tk-btn--alarm call">Gọi 115</a>
+    </div>
+  </div>
+  <nav aria-label="Chính" class="nav">
+    <div class="tk-container">
+      <ul>
+        <li><a href="/so-cuu-khan-cap" class="nav-emergency" aria-current={path.startsWith('/so-cuu-khan-cap') ? 'page' : undefined}>Sơ cứu khẩn cấp</a></li>
+        {CATEGORIES.map((c) => (
+          <li><a href={`/chuyen-muc/${c.slug}`} aria-current={path === `/chuyen-muc/${c.slug}` ? 'page' : undefined}>{c.short}</a></li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header { background: var(--surface); border-bottom: 1px solid var(--rule); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.65rem; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); min-height: 48px; }
+  .brand-name { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; }
+  .actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .kbd { font: inherit; font-size: 0.72rem; font-weight: 500; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35rem; opacity: 0.75; }
+  .call { letter-spacing: 0.01em; }
+  .nav { border-top: 1px solid var(--rule); }
+  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.25rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.7rem; white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; border-bottom: 3px solid transparent; }
+  .nav a:hover { border-bottom-color: var(--rule); }
+  .nav a[aria-current="page"] { border-bottom-color: var(--leaf); color: var(--leaf); font-weight: 600; }
+  .nav-emergency { color: var(--alarm) !important; font-weight: 600 !important; }
+  @media (max-width: 639px) {
+    .kbd { display: none; }
+    .search-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .actions { width: 100%; }
+    .actions > * { flex: 1; }
+  }
+</style>

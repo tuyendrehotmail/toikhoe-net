@@ -1,0 +1,42 @@
+---
+import type { Reviewer } from '../../content/config';
+import { formatDateVi } from '../../lib/text';
+interface Props {
+  reviewer?: Reviewer;
+  author: string;
+  lastReviewedDate?: string;
+  nextReviewDue?: string;
+  updatedDate: string;
+  overdue: boolean;
+}
+const { reviewer, author, lastReviewedDate, nextReviewDue, updatedDate, overdue } = Astro.props;
+---
+<div class="badge">
+  <svg class="seal" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="18" fill="var(--leaf-tint)" stroke="var(--leaf)" stroke-width="2" />
+    <path d="m13 20.5 4.5 4.5L27 15.5" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <div class="text">
+    {reviewer ? (
+      <p class="who">
+        Thẩm định y khoa: <a href={`/hoi-dong-chuyen-mon#${reviewer.id}`}>{reviewer.title} {reviewer.name}</a>
+        {reviewer.isSample && <span class="sample">Hồ sơ mẫu</span>}
+      </p>
+    ) : <p class="who">Chưa có người thẩm định</p>}
+    <p class="meta">Biên soạn: {author}. Cập nhật ngày <time datetime={updatedDate}>{formatDateVi(updatedDate)}</time>.</p>
+    {lastReviewedDate && <p class="meta">Bác sĩ thẩm định ngày <time datetime={lastReviewedDate}>{formatDateVi(lastReviewedDate)}</time>.</p>}
+    {overdue ? (
+      <p class="overdue" role="note">Đang chờ tái thẩm định: hạn thẩm định lại là {nextReviewDue && formatDateVi(nextReviewDue)}. Thông tin có thể chưa phản ánh hướng dẫn mới nhất.</p>
+    ) : nextReviewDue && <p class="meta">Hạn thẩm định lại: <time datetime={nextReviewDue}>{formatDateVi(nextReviewDue)}</time></p>}
+  </div>
+</div>
+<style>
+  .badge { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem 0; border-block: 1px solid var(--rule); margin: 1rem 0 1.5rem; max-width: var(--measure); }
+  .seal { flex: none; }
+  .text { min-width: 0; }
+  p { margin: 0; }
+  .who { font-weight: 600; }
+  .meta { font-size: 0.85rem; color: var(--ink-soft); }
+  .sample { display: inline-block; margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; padding: 0 0.45rem; border: 1px solid var(--ink-soft); border-radius: 999px; color: var(--ink-soft); }
+  .overdue { margin-top: 0.4rem; font-size: 0.88rem; font-weight: 600; color: var(--ink); background: #fff4d6; border-left: 4px solid #8a5a00; padding: 0.35rem 0.6rem; }
+</style>

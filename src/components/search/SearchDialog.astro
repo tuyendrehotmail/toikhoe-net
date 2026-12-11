@@ -1,0 +1,99 @@
+---
+/** Hộp tìm kiếm Pagefind (Ctrl+K / "/"). Chỉ mục chỉ tải khi mở lần đầu. Tìm được cả có dấu lẫn không dấu. */
+---
+<dialog class="tk-search" aria-labelledby="tk-search-title">
+  <form method="dialog" class="head" role="search" onsubmit="return false">
+    <h2 id="tk-search-title" class="sr-only">Tìm kiếm bài viết</h2>
+    <label for="tk-search-input" class="sr-only">Từ khóa tìm kiếm</label>
+    <input id="tk-search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Ví dụ: sốt xuất huyết, huyet ap, bỏng…" />
+    <button type="button" class="tk-btn close" data-close-search>Đóng</button>
+  </form>
+  <p class="status" role="status" aria-live="polite"></p>
+  <ol class="results"></ol>
+</dialog>
+
+<script>
+  type PfResult = { url: string; meta: { title?: string; category?: string; description?: string } };
+  type Pagefind = { options: (o: object) => Promise<void>; debouncedSearch: (q: string) => Promise<{ results: { data: () => Promise<PfResult> }[] } | null> };
+
+  const dialog = document.querySelector<HTMLDialogElement>('.tk-search')!;
+  const input = dialog.querySelector<HTMLInputElement>('input')!;
+  const status = dialog.querySelector<HTMLElement>('.status')!;
+  const list = dialog.querySelector<HTMLOListElement>('.results')!;
+  let pf: Pagefind | null = null;
+  let opener: HTMLElement | null = null;
+
+  async function load(): Promise<Pagefind | null> {
+    if (pf) return pf;
+    try {
+      const path = '/pagefind/pagefind.js';
+      pf = (await import(/* @vite-ignore */ path)) as Pagefind;
+      await pf.options({ excerptLength: 24 });
+      return pf;
+    } catch {
+      status.textContent = 'Chưa tải được chỉ mục tìm kiếm. Kiểm tra kết nối mạng rồi thử lại.';
+      return null;
+    }
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  async function run() {
+    const q = input.value.trim();
+    if (q.length < 2) { list.innerHTML = ''; status.textContent = ''; return; }
+    const engine = await load();
+    if (!engine) return;
+    status.textContent = 'Đang tìm…';
+    const search = await engine.debouncedSearch(q);
+    if (!search) return; // bị thay bởi lần gõ mới hơn
+    const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+    status.textContent = items.length ? `${items.length} kết quả cho “${q}”` : `Không có kết quả cho “${q}”. Thử từ khóa ngắn hơn hoặc gõ không dấu.`;
+    list.innerHTML = items
+      .map((r) => `<li><a href="${esc(r.url)}"><span class="t">${esc(r.meta.title ?? r.url)}</span><span class="c">${esc(r.meta.category ?? '')}</span><span class="d">${esc((r.meta.description ?? '').slice(0, 160))}</span></a></li>`)
+      .join('');
+  }
+
+  function open() {
+    opener = document.activeElement as HTMLElement | null;
+    dialog.showModal();
+    input.focus();
+    input.select();
+    void load();
+  }
+  input.addEventListener('input', run);
+  dialog.querySelector('[data-close-search]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => opener?.focus());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement)?.closest('input, textarea, [contenteditable="true"]');
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+      e.preventDefault();
+      if (!dialog.open) open();
+    }
+  });
+  // Ô tìm kiếm trên trang chủ chuyển truy vấn vào hộp thoại
+  document.querySelectorAll<HTMLFormElement>('form[data-search-form]').forEach((f) =>
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = new FormData(f).get('q')?.toString() ?? '';
+      open();
+      input.value = v;
+      void run();
+    }),
+  );
+</script>
+
+<style>
+  .tk-search { width: min(100% - 1.5rem, 44rem); max-height: min(85vh, 44rem); margin: 8vh auto auto; padding: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: var(--ink); overscroll-behavior: contain; }
+  .tk-search::backdrop { background: rgb(20 33 28 / 0.55); }
+  .head { display: flex; gap: 0.5rem; padding: 0.75rem; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--surface); }
+  input { flex: 1; min-width: 0; min-height: 52px; padding: 0 0.9rem; border: 2px solid var(--leaf); border-radius: 6px; font-size: 1.05rem; }
+  .status { margin: 0; padding: 0.6rem 1rem 0; font-size: 0.85rem; color: var(--ink-soft); min-height: 1.2em; }
+  .results { list-style: none; margin: 0; padding: 0.5rem; overflow-y: auto; }
+  .results :global(a) { display: grid; gap: 0.1rem; padding: 0.75rem; border-radius: 6px; text-decoration: none; color: var(--ink); }
+  .results :global(a:hover), .results :global(a:focus-visible) { background: var(--leaf-tint); }
+  .results :global(.t) { font-weight: 600; color: var(--indigo); text-decoration: underline; text-underline-offset: 0.18em; }
+  .results :global(.c) { font-size: 0.8rem; color: var(--leaf); font-weight: 500; }
+  .results :global(.d) { font-size: 0.88rem; color: var(--ink-soft); }
+</style>

@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import Header from '../components/common/Header.astro';
+import Footer from '../components/common/Footer.astro';
+import JsonLd from '../components/common/JsonLd.astro';
+import A11yToolbar from '../components/accessibility/A11yToolbar.astro';
+import SearchDialog from '../components/search/SearchDialog.astro';
+import AssistantDialog from '../components/assistant/AssistantDialog.astro';
+import { env } from '../lib/env';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: unknown[];
+  noindex?: boolean;
+  modifiedTime?: string;
+}
+const { title, description, path = Astro.url.pathname, ogType = 'website', jsonLd = [], noindex = false, modifiedTime } = Astro.props;
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+const canonical = `${site}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
+const fullTitle = title.includes('Tôi Khỏe') ? title : `${title} | Tôi Khỏe`;
+const umamiScript = env('UMAMI_SCRIPT_URL');
+const umamiId = env('UMAMI_WEBSITE_ID');
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="Tôi Khỏe" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <meta name="theme-color" content="#0E5A43" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script is:inline>
+      // Áp dụng cỡ chữ / tương phản trước khi vẽ trang để tránh nhảy bố cục.
+      try {
+        var fs = localStorage.getItem('tk-fontsize');
+        if (fs === 'lg' || fs === 'xl') document.documentElement.dataset.fontsize = fs;
+        if (localStorage.getItem('tk-contrast') === 'high') document.documentElement.dataset.contrast = 'high';
+      } catch (e) {}
+    </script>
+    {jsonLd.map((d) => <JsonLd data={d} />)}
+    {umamiScript && umamiId && <script is:inline defer src={umamiScript} data-website-id={umamiId}></script>}
+  </head>
+  <body>
+    <a class="skip-link" href="#noi-dung">Bỏ qua đến nội dung chính</a>
+    <A11yToolbar />
+    <Header />
+    <main id="noi-dung" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <SearchDialog />
+    <AssistantDialog />
+    {import.meta.env.PROD && (
+      <script is:inline>
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').then(function () {
+              return navigator.serviceWorker.ready;
+            }).then(function () {
+              // Lưu sẵn cẩm nang sơ cứu và các bài thiết yếu để đọc khi mất mạng.
+              return fetch('/api/v1/public/articles.json?offlineEssential=1').then(function (r) { return r.json(); }).then(function (d) {
+                var urls = ['/so-cuu-khan-cap'].concat(d.data.map(function (a) { return '/bai-viet/' + a.slug; }));
+                return caches.open('toikhoe-pages').then(function (c) {
+                  return Promise.all(urls.map(function (u) { return c.match(u).then(function (hit) { return hit || c.add(u); }); }));
+                });
+              });
+            }).catch(function () {});
+          });
+        }
+      </script>
+    )}
+  </body>
+</html>
+<style>
+  main:focus { outline: none; }
+</style>

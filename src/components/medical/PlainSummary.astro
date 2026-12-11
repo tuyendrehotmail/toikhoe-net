@@ -1,0 +1,17 @@
+---
+interface Props { items: string[] }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="summary tk-box" aria-labelledby="tom-tat">
+    <h2 id="tom-tat">Tóm tắt dễ hiểu</h2>
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+  </section>
+)}
+<style>
+  .summary { background: var(--leaf-tint); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; max-width: var(--measure); border-top: 4px solid var(--leaf); }
+  h2 { font-size: 1.15rem; margin: 0 0 0.5rem; color: var(--leaf); }
+  ul { margin: 0; padding-left: 1.3rem; }
+  li { margin: 0.35rem 0; font-size: 1.02rem; }
+  li::marker { color: var(--leaf); }
+</style>

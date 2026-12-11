@@ -1,0 +1,50 @@
+---
+/** Thanh trợ năng cố định: cỡ chữ, tương phản cao, in A4. Trạng thái lưu trong localStorage. */
+---
+<div class="tk-toolbar no-print" role="region" aria-label="Công cụ hỗ trợ đọc">
+  <div class="tk-container inner">
+    <div class="group" role="group" aria-labelledby="tk-fs-label">
+      <span id="tk-fs-label" class="label">Cỡ chữ</span>
+      <button type="button" class="opt" data-fontsize="md" aria-pressed="true">Tiêu chuẩn</button>
+      <button type="button" class="opt" data-fontsize="lg" aria-pressed="false">Lớn</button>
+      <button type="button" class="opt" data-fontsize="xl" aria-pressed="false">Rất lớn</button>
+    </div>
+    <div class="group">
+      <button type="button" class="opt" data-contrast-toggle aria-pressed="false">Tương phản cao</button>
+      <button type="button" class="opt" data-print>In tờ rơi A4</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const sync = () => {
+    const fs = root.dataset.fontsize ?? 'md';
+    document.querySelectorAll<HTMLButtonElement>('[data-fontsize]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fontsize === fs)));
+    document.querySelector('[data-contrast-toggle]')?.setAttribute('aria-pressed', String(root.dataset.contrast === 'high'));
+  };
+  const store = (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } };
+  document.querySelectorAll<HTMLButtonElement>('[data-fontsize]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const v = b.dataset.fontsize!;
+      if (v === 'md') { delete root.dataset.fontsize; store('tk-fontsize', null); } else { root.dataset.fontsize = v; store('tk-fontsize', v); }
+      sync();
+    }),
+  );
+  document.querySelector('[data-contrast-toggle]')?.addEventListener('click', () => {
+    if (root.dataset.contrast === 'high') { delete root.dataset.contrast; store('tk-contrast', null); } else { root.dataset.contrast = 'high'; store('tk-contrast', 'high'); }
+    sync();
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  sync();
+</script>
+
+<style>
+  .tk-toolbar { background: var(--leaf-tint); border-bottom: 1px solid var(--rule); font-size: 0.85rem; }
+  .inner { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; justify-content: flex-end; align-items: center; padding-block: 0.2rem; }
+  .group { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
+  .label { color: var(--ink-soft); margin-right: 0.25rem; }
+  .opt { min-height: 44px; padding: 0 0.6rem; background: transparent; border: 0; border-radius: 4px; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
+  .opt:hover { text-decoration-color: currentColor; }
+  .opt[aria-pressed="true"] { background: var(--leaf); color: #fff; font-weight: 600; }
+</style>

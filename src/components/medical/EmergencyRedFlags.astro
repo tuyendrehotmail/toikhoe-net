@@ -1,0 +1,23 @@
+---
+interface Props { items: string[]; heading?: string }
+const { items, heading = 'Khi nào cần đi viện ngay' } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="flags tk-box" aria-labelledby="dau-hieu-nguy-hiem">
+    <h2 id="dau-hieu-nguy-hiem">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z" fill="var(--alarm)"/><path d="M12 10v5M12 18h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      {heading}
+    </h2>
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+    <p class="call">Gặp một trong các dấu hiệu trên, gọi cấp cứu hoặc đưa người bệnh đến cơ sở y tế gần nhất.</p>
+    <a href="tel:115" class="tk-btn tk-btn--alarm">Gọi 115</a>
+  </section>
+)}
+<style>
+  .flags { background: var(--alarm-tint); border-left: 6px solid var(--alarm); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; max-width: var(--measure); }
+  h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; color: var(--alarm); margin: 0 0 0.5rem; }
+  ul { margin: 0 0 0.75rem; padding-left: 1.3rem; }
+  li { margin: 0.3rem 0; }
+  li::marker { color: var(--alarm); }
+  .call { margin: 0 0 0.75rem; font-weight: 600; }
+</style>

@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import MedicalDisclaimer from '../components/medical/MedicalDisclaimer.astro';
+
+export const prerender = true; // luôn được cache sẵn để đọc khi mất mạng
+
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+
+const sections = [
+  {
+    id: 'ngung-tim',
+    title: 'Người lớn bất tỉnh, không thở hoặc thở ngáp cá',
+    steps: [
+      'Gọi to, lay nhẹ vai. Nếu không đáp ứng và không thở bình thường: gọi 115 ngay, bật loa ngoài.',
+      'Đặt người bệnh nằm ngửa trên nền cứng. Đặt hai bàn tay chồng lên nhau ở giữa ngực.',
+      'Ép tim: ấn thẳng xuống sâu khoảng 5–6 cm, nhịp 100–120 lần mỗi phút, để ngực nảy lên hết sau mỗi lần ấn.',
+      'Nếu có máy khử rung tự động (AED), bật máy và làm theo hướng dẫn bằng giọng nói.',
+      'Ép liên tục cho đến khi nhân viên y tế đến hoặc người bệnh tỉnh lại. Nếu có người khác, đổi người ép sau mỗi 2 phút.',
+    ],
+    avoid: ['Không dừng ép tim để kiểm tra mạch nhiều lần.'],
+  },
+  {
+    id: 'dot-quy',
+    title: 'Nghi đột quỵ: méo miệng, yếu tay chân, nói khó',
+    steps: [
+      'Kiểm tra nhanh: cười xem miệng có méo; giơ hai tay xem một bên có rơi xuống; nói một câu đơn giản xem có ngọng, khó nói.',
+      'Có bất kỳ dấu hiệu nào: gọi 115 ngay. Mỗi phút đều quan trọng.',
+      'Ghi lại thời điểm cuối cùng thấy người bệnh còn bình thường, báo cho nhân viên y tế.',
+      'Cho người bệnh nằm nghiêng nếu nôn hoặc lơ mơ, nới lỏng quần áo.',
+    ],
+    avoid: ['Không cho ăn, uống hay uống bất kỳ thuốc nào, kể cả thuốc huyết áp hay an cung.', 'Không chích máu đầu ngón tay, không cạo gió.'],
+  },
+  {
+    id: 'chay-mau',
+    title: 'Chảy máu nhiều',
+    steps: [
+      'Dùng vải sạch hoặc gạc ép chặt, trực tiếp lên vết thương. Đeo găng tay hoặc túi ni lông nếu có.',
+      'Giữ ép liên tục ít nhất 10 phút. Nếu máu thấm qua, đặt thêm vải lên trên, không bỏ lớp cũ ra.',
+      'Gọi 115 nếu máu phun thành tia, không cầm sau 10 phút ép, hoặc người bệnh lơ mơ, da tái lạnh.',
+    ],
+    avoid: ['Không rút dị vật đang cắm trong vết thương; ép quanh dị vật.', 'Không đắp thuốc lá, bã cà phê hay vật không sạch lên vết thương.'],
+  },
+  {
+    id: 'bong',
+    title: 'Bỏng do nhiệt (nước sôi, lửa, dầu nóng)',
+    steps: [
+      'Đưa người bị bỏng ra khỏi nguồn nhiệt. Tháo nhẫn, đồng hồ, quần áo không dính vào vết bỏng.',
+      'Dội nước mát (nước sạch ở nhiệt độ thường) lên vết bỏng liên tục 20 phút.',
+      'Che vết bỏng bằng màng bọc thực phẩm hoặc vải sạch không xơ. Giữ ấm phần cơ thể còn lại.',
+      'Gọi 115 hoặc đến bệnh viện nếu bỏng rộng hơn lòng bàn tay người bị bỏng, bỏng ở mặt, tay, bộ phận sinh dục, bỏng do điện, hóa chất, hoặc người bị bỏng là trẻ nhỏ, người cao tuổi.',
+    ],
+    avoid: ['Không chườm đá, không bôi kem đánh răng, nước mắm, mỡ trăn hay dầu ăn.', 'Không chọc vỡ bọng nước.'],
+  },
+  {
+    id: 'hoc-di-vat',
+    title: 'Hóc dị vật đường thở',
+    steps: [
+      'Nếu người bị hóc còn ho được: khuyến khích ho mạnh, không vỗ lưng.',
+      'Người lớn và trẻ trên 1 tuổi không ho, không nói được: cho cúi người ra trước, vỗ mạnh 5 lần vào giữa hai bả vai; nếu chưa ra, đứng sau ôm bụng và giật mạnh lên trên 5 lần (thủ thuật Heimlich). Lặp lại xen kẽ.',
+      'Trẻ dưới 1 tuổi: đặt trẻ nằm sấp dọc cẳng tay, đầu thấp, vỗ lưng 5 lần; lật ngửa, dùng 2 ngón tay ấn ngực 5 lần. Không ấn bụng trẻ dưới 1 tuổi.',
+      'Nếu người bị hóc bất tỉnh: gọi 115 và bắt đầu ép tim.',
+    ],
+    avoid: ['Không móc họng mù bằng ngón tay khi không nhìn thấy dị vật.', 'Không dốc ngược trẻ lên để lắc.'],
+  },
+  {
+    id: 'co-giat',
+    title: 'Co giật',
+    steps: [
+      'Giữ bình tĩnh, dẹp vật cứng xung quanh, kê vật mềm dưới đầu.',
+      'Theo dõi thời gian cơn giật.',
+      'Khi hết giật, đặt người bệnh nằm nghiêng an toàn và ở cạnh đến khi tỉnh hẳn.',
+      'Gọi 115 nếu cơn giật kéo dài trên 5 phút, lên cơn liên tiếp, bị thương, khó thở sau cơn, là cơn đầu tiên trong đời hoặc người bệnh đang mang thai.',
+    ],
+    avoid: ['Không nhét bất cứ thứ gì vào miệng, kể cả đũa hay ngón tay.', 'Không ghì giữ chân tay người đang giật.'],
+  },
+  {
+    id: 'duoi-nuoc',
+    title: 'Đuối nước',
+    steps: [
+      'Chỉ cứu khi bản thân an toàn: ném phao, sào, dây; hạn chế nhảy xuống nếu không được huấn luyện.',
+      'Đưa người bị đuối nước lên bờ, gọi 115.',
+      'Nếu không thở hoặc thở không bình thường: bắt đầu ép tim ngay (người đã học thổi ngạt thì thổi 5 hơi trước).',
+    ],
+    avoid: ['Không dốc ngược hay xốc người bị đuối nước để “tống nước” ra, việc này làm chậm cấp cứu.'],
+  },
+  {
+    id: 'ngo-doc',
+    title: 'Ngộ độc, uống nhầm hóa chất hoặc thuốc',
+    steps: [
+      'Gọi 115 ngay. Mang theo vỏ chai, vỉ thuốc hoặc mẫu chất nghi ngộ độc.',
+      'Nếu người bệnh tỉnh, ghi lại đã uống gì, bao nhiêu, lúc nào.',
+      'Nếu hóa chất dính da, mắt: rửa dưới vòi nước chảy liên tục ít nhất 15–20 phút.',
+    ],
+    avoid: ['Không tự gây nôn, không cho uống sữa, nước muối hay dầu ăn trừ khi nhân viên y tế hướng dẫn.'],
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    name: 'Cẩm nang sơ cứu khẩn cấp',
+    url: `${site}/so-cuu-khan-cap`,
+    inLanguage: 'vi',
+    about: { '@type': 'MedicalCondition', name: 'Tình huống cấp cứu' },
+    audience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    publisher: { '@type': 'MedicalOrganization', name: 'Tôi Khỏe', url: `${site}/` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Sơ cứu khẩn cấp', item: `${site}/so-cuu-khan-cap` },
+    ],
+  },
+];
+---
+<BaseLayout title="Cẩm nang sơ cứu khẩn cấp: việc cần làm khi chờ 115" description="Các bước sơ cứu ngừng tim, đột quỵ, chảy máu, bỏng, hóc dị vật, co giật, đuối nước và ngộ độc trong lúc chờ xe cấp cứu 115. Đọc được cả khi mất mạng." jsonLd={jsonLd}>
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Sơ cứu khẩn cấp', href: '/so-cuu-khan-cap' }]} />
+    <h1>Cẩm nang sơ cứu khẩn cấp</h1>
+    <div class="call tk-box">
+      <p><strong>Bước đầu tiên luôn là gọi cấp cứu.</strong> Nói rõ địa chỉ, số điện thoại, tình trạng người bệnh. Không cúp máy trước khi tổng đài viên cho phép.</p>
+      <a href="tel:115" class="tk-btn tk-btn--alarm">Gọi 115</a>
+    </div>
+    <p class="offline">Trang này được lưu sẵn trên máy sau lần mở đầu tiên, đọc được khi mất mạng. Bạn cũng có thể in ra dán ở nhà.</p>
+
+    <nav aria-labelledby="tinh-huong" class="jump no-print">
+      <h2 id="tinh-huong">Chọn tình huống</h2>
+      <ul>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul>
+    </nav>
+
+    {sections.map((s) => (
+      <section class="case" aria-labelledby={s.id}>
+        <h2 id={s.id}>{s.title}</h2>
+        <ol>{s.steps.map((st) => <li>{st}</li>)}</ol>
+        <div class="avoid">
+          <h3>Không được làm</h3>
+          <ul>{s.avoid.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      </section>
+    ))}
+
+    <section class="refs" aria-labelledby="nguon">
+      <h2 id="nguon">Nguồn biên soạn</h2>
+      <ul>
+        <li><a href="https://www.ifrc.org/document/international-first-aid-resuscitation-and-education-guidelines" rel="noopener" target="_blank">International First Aid, Resuscitation and Education Guidelines 2020</a>. Hiệp hội Chữ thập đỏ và Trăng lưỡi liềm đỏ quốc tế (IFRC).</li>
+        <li><a href="https://cprguidelines.eu/" rel="noopener" target="_blank">European Resuscitation Council Guidelines 2021</a>. Hội đồng Hồi sức châu Âu (ERC).</li>
+        <li><a href="https://www.who.int/news-room/fact-sheets/detail/burns" rel="noopener" target="_blank">Burns — fact sheet</a>. Tổ chức Y tế Thế giới (WHO).</li>
+      </ul>
+    </section>
+    <MedicalDisclaimer />
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; max-width: 52rem; }
+  h1 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.6rem); margin: 0 0 1rem; color: var(--alarm); letter-spacing: -0.02em; }
+  .call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; background: var(--alarm-tint); border-left: 6px solid var(--alarm); padding: 1rem 1.25rem; border-radius: var(--radius); }
+  .call p { margin: 0; flex: 1 1 22rem; }
+  .call .tk-btn { min-height: 56px; font-size: 1.2rem; padding-inline: 2rem; }
+  .offline { color: var(--ink-soft); font-size: 0.9rem; }
+  .jump h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+  .jump ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 1.5rem; }
+  @media (min-width: 700px) { .jump ul { grid-template-columns: 1fr 1fr; } }
+  .jump li a { display: block; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+  .case { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--ink); break-inside: avoid; }
+  .case h2 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+  .case ol { padding-left: 1.5rem; margin: 0 0 1rem; max-width: var(--measure); }
+  .case ol li { margin: 0.5rem 0; padding-left: 0.25rem; }
+  .case ol li::marker { font-weight: 700; color: var(--alarm); }
+  .avoid { border-left: 4px solid var(--rule); padding-left: 1rem; max-width: var(--measure); }
+  .avoid h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+  .avoid ul { margin: 0; padding-left: 1.2rem; }
+  .refs { margin-top: 3rem; font-size: 0.9rem; }
+  .refs h2 { font-size: 1.1rem; }
+  .refs ul { padding-left: 1.2rem; }
+</style>

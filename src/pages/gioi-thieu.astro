@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+export const prerender = true;
+---
+<BaseLayout title="Giới thiệu Tôi Khỏe: tri thức sức khỏe mở cho cộng đồng" description="Tôi Khỏe là cổng tri thức sức khỏe cộng đồng mã nguồn mở, viết bằng tiếng Việt dễ hiểu, được bác sĩ thẩm định, theo khung WHO SMART Guidelines và chuẩn Digital Public Goods.">
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Giới thiệu', href: '/gioi-thieu' }]} />
+    <h1>Giới thiệu</h1>
+    <p class="lede">Tôi Khỏe giúp mọi gia đình Việt Nam tiếp cận thông tin sức khỏe đáng tin cậy: viết ngắn gọn, dễ hiểu, có nguồn rõ ràng, được bác sĩ thẩm định, đọc được trên điện thoại cũ và cả khi mất mạng.</p>
+
+    <h2>Nguyên tắc nội dung</h2>
+    <ul>
+      <li>Dựa trên hướng dẫn của Tổ chức Y tế Thế giới, Bộ Y tế Việt Nam và bằng chứng khoa học được công bố.</li>
+      <li>Tổ chức theo khung WHO SMART Guidelines: mỗi bài có tóm tắt dễ hiểu, dấu hiệu cần đi viện, mã phân loại ICD-11 khi phù hợp.</li>
+      <li>Không quảng cáo thuốc, thực phẩm chức năng hay cơ sở khám chữa bệnh.</li>
+      <li>Không chẩn đoán, không kê đơn cho cá nhân.</li>
+    </ul>
+
+    <h2>Trợ năng</h2>
+    <p>Trang đáp ứng tiêu chuẩn WCAG 2.2 mức AA: điều hướng được bằng bàn phím, đọc được bằng trình đọc màn hình, có ba cỡ chữ, chế độ tương phản cao và bản in A4 gọn gàng để dán ở trạm y tế, nhà văn hóa.</p>
+
+    <h2 id="dong-gop">Đóng góp</h2>
+    <p>Mọi người đều có thể đề xuất bài viết hoặc báo lỗi. Bài đóng góp đi qua quy trình hai lớp: biên tập, rồi thẩm định y khoa bởi <a href="/hoi-dong-chuyen-mon">hội đồng chuyên môn</a>. Chi tiết trong tệp CONTRIBUTING.md của mã nguồn.</p>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; max-width: 50rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+  h2 { font-size: 1.35rem; margin: 2.25rem 0 0.5rem; scroll-margin-top: 1rem; }
+  .lede { color: var(--ink-soft); font-size: 1.08rem; }
+  p, ul { max-width: var(--measure); }
+  li { margin: 0.35rem 0; }
+</style>

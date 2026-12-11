@@ -1,0 +1,170 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import PlainSummary from '../components/medical/PlainSummary.astro';
+import EmergencyRedFlags from '../components/medical/EmergencyRedFlags.astro';
+import ReviewerBadge from '../components/medical/ReviewerBadge.astro';
+import MedicalDisclaimer from '../components/medical/MedicalDisclaimer.astro';
+import type { Article } from '../lib/article-manager';
+import type { Reviewer } from '../content/config';
+import type { Heading } from '../lib/markdown';
+import { getCategory } from '../lib/categories';
+import { formatDateVi } from '../lib/text';
+import { effectiveDescription, effectiveTitle } from '../lib/seo-analyzer';
+
+interface Props {
+  article: Article;
+  html: string;
+  headings: Heading[];
+  reviewer?: Reviewer;
+  overdue: boolean;
+  related: { slug: string; title: string }[];
+}
+const { article, html, headings, reviewer, overdue, related } = Astro.props;
+const fm = article.frontmatter;
+const category = getCategory(fm.category)!;
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+const url = `${site}/bai-viet/${article.slug}`;
+const toc = headings.filter((h) => h.depth === 2);
+
+const publisher = { '@type': 'MedicalOrganization', name: 'Tôi Khỏe', url: `${site}/`, logo: `${site}/icons/icon-512.png` };
+const jsonLd: unknown[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    name: fm.title,
+    headline: fm.title,
+    description: effectiveDescription(article),
+    url,
+    inLanguage: 'vi',
+    datePublished: fm.publishedDate,
+    dateModified: fm.updatedDate,
+    ...(fm.lastReviewedDate ? { lastReviewed: fm.lastReviewedDate } : {}),
+    ...(reviewer
+      ? { reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.title, description: reviewer.specialty, affiliation: { '@type': 'Organization', name: reviewer.affiliation }, url: `${site}/hoi-dong-chuyen-mon#${reviewer.id}` } }
+      : {}),
+    author: { '@type': 'Organization', name: fm.author },
+    audience: { '@type': 'MedicalAudience', audienceType: fm.audience === 'health_worker' ? 'Clinician' : 'Patient' },
+    ...(fm.icd11.length
+      ? { about: fm.icd11.map((c) => ({ '@type': 'MedicalCondition', name: c.title, code: { '@type': 'MedicalCode', codeValue: c.code, codingSystem: 'ICD-11' } })) }
+      : {}),
+    keywords: fm.keywords.join(', '),
+    citation: fm.references.map((r) => ({ '@type': 'CreativeWork', name: r.title, publisher: r.publisher, ...(r.url ? { url: r.url } : {}) })),
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    publisher,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: category.name, item: `${site}/chuyen-muc/${category.slug}` },
+      { '@type': 'ListItem', position: 3, name: fm.title, item: url },
+    ],
+  },
+];
+if (fm.faq.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: fm.faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  });
+}
+---
+<BaseLayout title={effectiveTitle(article)} description={effectiveDescription(article)} path={`/bai-viet/${article.slug}`} ogType="article" jsonLd={jsonLd} modifiedTime={fm.updatedDate}>
+  <div class="tk-container layout">
+    <article class="main" aria-labelledby="tieu-de">
+      <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: category.name, href: `/chuyen-muc/${category.slug}` }, { name: fm.title, href: `/bai-viet/${article.slug}` }]} />
+      <p class="kicker"><a href={`/chuyen-muc/${category.slug}`}>{category.name}</a></p>
+      <h1 id="tieu-de">{fm.title}</h1>
+      <p class="lede">{fm.description}</p>
+      <ReviewerBadge reviewer={reviewer} author={fm.author} lastReviewedDate={fm.lastReviewedDate} nextReviewDue={fm.nextReviewDue} updatedDate={fm.updatedDate} overdue={overdue} />
+      <PlainSummary items={fm.plainSummary} />
+      <EmergencyRedFlags items={fm.redFlags} />
+
+      {toc.length >= 3 && (
+        <nav class="toc no-print" aria-labelledby="muc-luc">
+          <h2 id="muc-luc">Trong bài này</h2>
+          <ol>{toc.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+
+      <div class="prose" set:html={html} />
+
+      {fm.faq.length > 0 && (
+        <section class="faq" aria-labelledby="cau-hoi-thuong-gap">
+          <h2 id="cau-hoi-thuong-gap">Câu hỏi thường gặp</h2>
+          {fm.faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.question}</summary>
+              <p>{f.answer}</p>
+            </details>
+          ))}
+        </section>
+      )}
+
+      {fm.references.length > 0 && (
+        <section class="refs" aria-labelledby="tai-lieu-tham-khao">
+          <h2 id="tai-lieu-tham-khao">Tài liệu tham khảo</h2>
+          <ol>
+            {fm.references.map((r) => (
+              <li>
+                {r.url ? <a href={r.url} rel="noopener" target="_blank">{r.title}</a> : r.title}. {r.publisher}{r.year ? `, ${r.year}` : ''}.
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {fm.icd11.length > 0 && (
+        <p class="icd">Mã phân loại bệnh ICD-11: {fm.icd11.map((c, i) => <>{i > 0 && ', '}<span translate="no">{c.code}</span> ({c.title})</>)}</p>
+      )}
+
+      <MedicalDisclaimer />
+      <p class="license">
+        Nội dung theo giấy phép <a href="https://creativecommons.org/licenses/by/4.0/deed.vi" rel="license">CC BY 4.0</a>: bạn được sao chép, in, chia sẻ và chỉnh sửa, kể cả cho mục đích thương mại, với điều kiện ghi nguồn “Tôi Khỏe — toikhoe.net/bai-viet/{article.slug}”.
+      </p>
+      <p class="print-only">Nguồn: toikhoe.net/bai-viet/{article.slug} — CC BY 4.0 — In ngày {formatDateVi(new Date().toISOString().slice(0, 10))}</p>
+    </article>
+
+    {related.length > 0 && (
+      <aside class="related no-print" aria-labelledby="bai-lien-quan">
+        <h2 id="bai-lien-quan">Cùng chuyên mục</h2>
+        <ul>{related.map((r) => <li><a href={`/bai-viet/${r.slug}`}>{r.title}</a></li>)}</ul>
+        <a class="tk-btn" href={`/chuyen-muc/${category.slug}`}>Xem chuyên mục {category.short}</a>
+      </aside>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .layout { display: grid; gap: 2.5rem; padding-top: 1.5rem; }
+  @media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr) 17rem; } }
+  .main { min-width: 0; }
+  .kicker { margin: 0; font-size: 0.9rem; font-weight: 600; }
+  .kicker a { color: var(--leaf); }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0.25rem 0 0.75rem; max-width: 24ch; letter-spacing: -0.015em; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); max-width: var(--measure); margin: 0; }
+  .toc { max-width: var(--measure); margin: 1.5rem 0; }
+  .toc h2 { font-size: 1rem; margin: 0 0 0.25rem; }
+  .toc ol { margin: 0; padding-left: 1.3rem; }
+  .toc li { margin: 0.15rem 0; }
+  .toc a { display: block; padding-block: 0.2rem; }
+  .faq, .refs { max-width: var(--measure); margin-top: 2.5rem; }
+  .faq h2, .refs h2 { font-size: 1.45rem; }
+  details { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; padding: 0.5rem 0; }
+  summary:hover { color: var(--leaf); }
+  details p { margin: 0 0 1rem; }
+  .refs ol { padding-left: 1.3rem; font-size: 0.92rem; }
+  .refs li { margin: 0.4rem 0; overflow-wrap: anywhere; }
+  .icd { font-size: 0.88rem; color: var(--ink-soft); max-width: var(--measure); }
+  .license { font-size: 0.85rem; color: var(--ink-soft); max-width: var(--measure); }
+  .related { align-self: start; position: sticky; top: 1rem; border-top: 4px solid var(--leaf); padding-top: 0.75rem; }
+  .related h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+  .related ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+  .related li { border-bottom: 1px solid var(--rule); }
+  .related li a { display: block; padding: 0.6rem 0; font-size: 0.95rem; }
+  @media (max-width: 1023px) { .related { position: static; } }
+</style>

@@ -1,0 +1,34 @@
+---
+const year = new Date().getFullYear();
+---
+<footer class="site-footer" role="contentinfo">
+  <div class="tk-container grid">
+    <div>
+      <p class="name">Tôi Khỏe — toikhoe.net</p>
+      <p>Cổng tri thức chăm sóc sức khỏe cộng đồng, mã nguồn mở. Mỗi bài viết được bác sĩ thẩm định và xem xét lại theo hạn.</p>
+      <p class="small">Thông tin trên trang không thay thế khám, chẩn đoán hay điều trị của nhân viên y tế. Khi khẩn cấp, gọi <a href="tel:115">115</a>.</p>
+    </div>
+    <nav aria-label="Liên kết chân trang" class="no-print">
+      <ul>
+        <li><a href="/gioi-thieu">Giới thiệu</a></li>
+        <li><a href="/hoi-dong-chuyen-mon">Hội đồng chuyên môn</a></li>
+        <li><a href="/giay-phep-mo">Giấy phép mở</a></li>
+        <li><a href="/api/v1/public/articles.json">Dữ liệu mở (JSON)</a></li>
+        <li><a href="/api/v1/openapi.json">Tài liệu API</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="tk-container legal small">
+    <p>© {year} Cộng đồng toikhoe.net. Nội dung theo giấy phép <a href="https://creativecommons.org/licenses/by/4.0/deed.vi" rel="license">CC BY 4.0</a>; mã nguồn theo giấy phép <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p>
+  </div>
+</footer>
+<style>
+  .site-footer { margin-top: 4rem; background: var(--surface); border-top: 1px solid var(--rule); padding-block: 2rem 1rem; color: var(--ink-soft); font-size: 0.92rem; }
+  .grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .grid { grid-template-columns: 2fr 1fr; } }
+  .name { font-weight: 700; color: var(--ink); margin: 0 0 0.25rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a { display: inline-flex; min-height: 44px; align-items: center; }
+  .small { font-size: 0.85rem; }
+  .legal { border-top: 1px solid var(--rule); margin-top: 1.5rem; padding-top: 1rem; }
+</style>

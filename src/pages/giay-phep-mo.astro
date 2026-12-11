@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+export const prerender = true;
+---
+<BaseLayout title="Giấy phép mở: Apache 2.0 cho mã nguồn, CC BY 4.0 cho nội dung" description="Tôi Khỏe là hàng hóa công cộng số: mã nguồn theo Apache 2.0, nội dung theo CC BY 4.0. Bạn được in, chia sẻ, chỉnh sửa với điều kiện ghi nguồn.">
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Giấy phép mở', href: '/giay-phep-mo' }]} />
+    <h1>Giấy phép mở</h1>
+    <p class="lede">Tôi Khỏe được xây dựng theo tiêu chuẩn Hàng hóa Công cộng Số (Digital Public Goods): mã nguồn mở, dữ liệu mở, nội dung mở, không thu thập dữ liệu cá nhân của người đọc.</p>
+
+    <section aria-labelledby="noi-dung-mo">
+      <h2 id="noi-dung-mo">Nội dung bài viết: CC BY 4.0</h2>
+      <p>Bạn được tự do sao chép, in tờ rơi, dịch sang tiếng dân tộc, chỉnh sửa cho phù hợp địa phương và dùng cho mục đích thương mại, với điều kiện:</p>
+      <ul>
+        <li>Ghi nguồn: “Tôi Khỏe — toikhoe.net” kèm đường dẫn bài viết gốc.</li>
+        <li>Ghi rõ nếu bạn đã chỉnh sửa nội dung.</li>
+        <li>Không ngụ ý rằng Tôi Khỏe hay người thẩm định xác nhận bản chỉnh sửa của bạn.</li>
+      </ul>
+      <p>Toàn văn: <a href="https://creativecommons.org/licenses/by/4.0/legalcode.vi" rel="license">Creative Commons Ghi công 4.0 Quốc tế</a>.</p>
+    </section>
+
+    <section aria-labelledby="ma-nguon-mo">
+      <h2 id="ma-nguon-mo">Mã nguồn: Apache 2.0</h2>
+      <p>Toàn bộ mã nguồn website, API quản trị và công cụ đo lường SEO được phát hành theo <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Các sở y tế, bệnh viện, tổ chức phi lợi nhuận có thể tự triển khai một bản riêng bằng Docker.</p>
+    </section>
+
+    <section aria-labelledby="du-lieu-mo">
+      <h2 id="du-lieu-mo">Dữ liệu mở và API</h2>
+      <ul>
+        <li><a href="/api/v1/public/articles.json">Danh mục bài viết đã thẩm định (JSON, CC BY 4.0)</a></li>
+        <li><a href="/api/v1/openapi.json">Đặc tả OpenAPI 3.1 cho tích hợp n8n, ERP, Postman</a></li>
+        <li><a href="/sitemap-index.xml">Sơ đồ trang (sitemap)</a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="quyen-rieng-tu">
+      <h2 id="quyen-rieng-tu">Quyền riêng tư</h2>
+      <p>Trang không yêu cầu đăng ký, không dùng cookie quảng cáo. Nếu đơn vị vận hành bật thống kê truy cập, hệ thống dùng Umami — công cụ mã nguồn mở không lưu cookie, không định danh cá nhân. Câu hỏi gửi cho trợ lý hỏi đáp không được lưu kèm danh tính.</p>
+    </section>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; max-width: 50rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+  h2 { font-size: 1.35rem; margin: 2.25rem 0 0.5rem; }
+  .lede { color: var(--ink-soft); font-size: 1.08rem; }
+  p, ul { max-width: var(--measure); }
+  li { margin: 0.35rem 0; }
+</style>

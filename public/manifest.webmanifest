@@ -1,0 +1,24 @@
+{
+  "name": "Tôi Khỏe — Cổng tri thức sức khỏe cộng đồng",
+  "short_name": "Tôi Khỏe",
+  "description": "Kiến thức sức khỏe được bác sĩ thẩm định, đọc được cả khi không có mạng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFBF8",
+  "theme_color": "#0E5A43",
+  "categories": ["health", "medical", "education"],
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Sơ cứu khẩn cấp", "short_name": "Sơ cứu", "url": "/so-cuu-khan-cap", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

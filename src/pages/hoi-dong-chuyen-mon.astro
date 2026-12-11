@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { listReviewers } from '../lib/article-manager';
+
+export const prerender = false; // đọc hồ sơ lúc request để thay đổi hội đồng có hiệu lực ngay
+
+const reviewers = await listReviewers();
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalOrganization',
+    name: 'Tôi Khỏe',
+    url: `${site}/`,
+    member: reviewers.filter((r) => !r.isSample).map((r) => ({ '@type': 'Person', name: r.name, jobTitle: r.title, affiliation: { '@type': 'Organization', name: r.affiliation } })),
+  },
+];
+---
+<BaseLayout title="Hội đồng chuyên môn thẩm định nội dung" description="Danh sách bác sĩ, chuyên gia y tế thẩm định nội dung trên Tôi Khỏe và quy trình duyệt bài hai lớp: biên tập và thẩm định y khoa." jsonLd={jsonLd}>
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Hội đồng chuyên môn', href: '/hoi-dong-chuyen-mon' }]} />
+    <h1>Hội đồng chuyên môn</h1>
+    <p class="lede">Mỗi bài viết trên Tôi Khỏe đi qua hai lớp duyệt: đội biên tập kiểm tra ngôn ngữ, cấu trúc, nguồn tham khảo; sau đó một thành viên hội đồng chuyên môn thẩm định nội dung y khoa. Bài chỉ hiển thị công khai sau khi được thẩm định, và được duyệt lại định kỳ.</p>
+    {reviewers.some((r) => r.isSample) && (
+      <p class="sample-note" role="note">Các hồ sơ có nhãn “Hồ sơ mẫu” là dữ liệu minh họa đi kèm mã nguồn. Đơn vị triển khai cần thay bằng hồ sơ thật của người thẩm định trước khi phát hành.</p>
+    )}
+    <ul class="people">
+      {reviewers.map((r) => (
+        <li id={r.id}>
+          <h2>{r.title} {r.name} {r.isSample && <span class="sample">Hồ sơ mẫu</span>}</h2>
+          <p class="spec">{r.specialty}. {r.affiliation}.</p>
+          <p>{r.bio}</p>
+          {r.credentials.length > 0 && <ul class="cred">{r.credentials.map((c) => <li>{c}</li>)}</ul>}
+        </li>
+      ))}
+    </ul>
+    <h2 class="join" id="tham-gia">Tham gia hội đồng</h2>
+    <p class="lede">Bác sĩ, dược sĩ, điều dưỡng có chứng chỉ hành nghề có thể đăng ký thẩm định tình nguyện. Quy trình được mô tả trong tệp CONTRIBUTING.md của mã nguồn.</p>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+  .lede { max-width: var(--measure); color: var(--ink-soft); }
+  .sample-note { max-width: var(--measure); background: #fff4d6; border-left: 4px solid #8a5a00; padding: 0.6rem 0.9rem; font-size: 0.92rem; }
+  .people { list-style: none; padding: 0; margin: 2rem 0 0; border-top: 2px solid var(--ink); max-width: 50rem; }
+  .people > li { padding: 1.5rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+  .people > li:target { background: var(--leaf-tint); padding-inline: 1rem; }
+  .people h2 { font-size: 1.3rem; margin: 0 0 0.25rem; }
+  .spec { color: var(--leaf); font-weight: 600; margin: 0 0 0.5rem; }
+  .people p { max-width: var(--measure); }
+  .cred { font-size: 0.9rem; color: var(--ink-soft); padding-left: 1.2rem; }
+  .sample { font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.5rem; border: 1px solid var(--ink-soft); border-radius: 999px; color: var(--ink-soft); vertical-align: middle; }
+  .join { margin-top: 3rem; font-size: 1.4rem; }
+</style>

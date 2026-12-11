@@ -1,0 +1,80 @@
+---
+/** Hỏi đáp sức khỏe dựa trên kho bài viết đã duyệt. Không chẩn đoán, không kê đơn. */
+---
+<dialog class="tk-assistant" aria-labelledby="tk-ask-title">
+  <div class="wrap">
+    <div class="top">
+      <h2 id="tk-ask-title">Hỏi đáp sức khỏe</h2>
+      <button type="button" class="tk-btn" data-close-assistant>Đóng</button>
+    </div>
+    <p class="note">Câu trả lời chỉ tổng hợp từ bài viết đã được bác sĩ thẩm định trên Tôi Khỏe, luôn kèm nguồn. Trợ lý không chẩn đoán bệnh và không kê đơn. <strong>Khi khẩn cấp, gọi <a href="tel:115">115</a>.</strong></p>
+    <form class="ask" novalidate>
+      <label for="tk-ask-input">Câu hỏi của bạn</label>
+      <textarea id="tk-ask-input" name="question" rows="3" maxlength="500" required autocomplete="off" placeholder="Ví dụ: Khi nào trẻ bị tiêu chảy cần đưa đi viện…"></textarea>
+      <p class="err" id="tk-ask-err" role="alert"></p>
+      <button type="submit" class="tk-btn tk-btn--solid">Gửi câu hỏi</button>
+    </form>
+    <div class="answer" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.tk-assistant')!;
+  const form = dialog.querySelector<HTMLFormElement>('form')!;
+  const ta = form.querySelector<HTMLTextAreaElement>('textarea')!;
+  const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const err = form.querySelector<HTMLElement>('.err')!;
+  const out = dialog.querySelector<HTMLElement>('.answer')!;
+  let opener: HTMLElement | null = null;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  document.querySelectorAll('[data-open-assistant]').forEach((b) =>
+    b.addEventListener('click', () => { opener = document.activeElement as HTMLElement; dialog.showModal(); ta.focus(); }),
+  );
+  dialog.querySelector('[data-close-assistant]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => opener?.focus());
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    const question = ta.value.trim();
+    if (question.length < 3) { err.textContent = 'Hãy nhập câu hỏi dài ít nhất 3 ký tự.'; ta.focus(); return; }
+    btn.disabled = true;
+    btn.textContent = 'Đang tìm câu trả lời…';
+    out.innerHTML = '';
+    try {
+      const res = await fetch('/api/v1/assistant', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? 'Không gửi được câu hỏi.');
+      const answer = esc(data.answer).replace(/\[(\d+)\]/g, '<sup>[$1]</sup>');
+      const cites = (data.citations as { n: number; title: string; section: string; url: string }[])
+        .map((c) => `<li><a href="${esc(c.url)}">[${c.n}] ${esc(c.title)}</a> — ${esc(c.section)}</li>`).join('');
+      out.innerHTML = `${data.emergency ? '<p class="emg"><a href="tel:115">Gọi 115 ngay</a> nếu có dấu hiệu nguy hiểm.</p>' : ''}<p>${answer}</p>${cites ? `<h3>Nguồn</h3><ol class="cites">${cites}</ol>` : ''}<p class="disc">${esc(data.disclaimer)}</p>`;
+    } catch (e2) {
+      err.textContent = navigator.onLine ? (e2 as Error).message : 'Bạn đang ngoại tuyến. Trợ lý cần kết nối mạng; các bài viết đã xem vẫn đọc được.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Gửi câu hỏi';
+    }
+  });
+</script>
+
+<style>
+  .tk-assistant { width: min(100% - 1.5rem, 40rem); max-height: 90vh; padding: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: var(--ink); overscroll-behavior: contain; }
+  .tk-assistant::backdrop { background: rgb(20 33 28 / 0.55); }
+  .wrap { padding: 1rem 1.25rem 1.5rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  h2 { margin: 0; font-size: 1.3rem; }
+  .note { font-size: 0.9rem; color: var(--ink-soft); }
+  .ask { display: grid; gap: 0.5rem; }
+  label { font-weight: 600; }
+  textarea { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 2px solid var(--leaf); border-radius: 6px; resize: vertical; }
+  .err { margin: 0; color: var(--alarm); font-weight: 600; min-height: 1.2em; font-size: 0.9rem; }
+  .ask button { justify-self: start; }
+  .answer { margin-top: 1rem; }
+  .answer :global(h3) { font-size: 1rem; margin: 1rem 0 0.25rem; }
+  .answer :global(.cites) { padding-left: 1.2rem; font-size: 0.92rem; }
+  .answer :global(.disc) { font-size: 0.82rem; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 0.5rem; }
+  .answer :global(.emg) { background: var(--alarm-tint); border-left: 5px solid var(--alarm); padding: 0.5rem 0.75rem; font-weight: 600; }
+  .answer :global(.emg a) { color: var(--alarm); }
+</style>

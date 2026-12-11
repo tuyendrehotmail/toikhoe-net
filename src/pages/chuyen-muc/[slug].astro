@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import { getCategory } from '../../lib/categories';
+import { getReviewer, isReviewOverdue, listPublishedArticles } from '../../lib/article-manager';
+import { formatDateVi } from '../../lib/text';
+
+export const prerender = false;
+
+const category = getCategory(Astro.params.slug ?? '');
+if (!category) return Astro.rewrite('/404');
+
+const articles = (await listPublishedArticles()).filter((a) => a.frontmatter.category === category.slug);
+const reviewers = await Promise.all(articles.map((a) => getReviewer(a.frontmatter.medicalReviewer)));
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: category.name,
+    description: category.description,
+    url: `${site}/chuyen-muc/${category.slug}`,
+    inLanguage: 'vi',
+    hasPart: articles.map((a) => ({ '@type': 'MedicalWebPage', name: a.frontmatter.title, url: `${site}/bai-viet/${a.slug}` })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: category.name, item: `${site}/chuyen-muc/${category.slug}` },
+    ],
+  },
+];
+Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-revalidate=600');
+---
+<BaseLayout title={`${category.name}: hướng dẫn sức khỏe đã thẩm định`} description={category.description} jsonLd={jsonLd}>
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: category.name, href: `/chuyen-muc/${category.slug}` }]} />
+    <h1>{category.name}</h1>
+    <p class="lede">{category.description}</p>
+
+    {articles.length === 0 ? (
+      <div class="empty">
+        <p>Chuyên mục này chưa có bài viết đã được thẩm định.</p>
+        <p>Bạn có thể đọc <a href="/so-cuu-khan-cap">cẩm nang sơ cứu khẩn cấp</a> hoặc <a href="/gioi-thieu#dong-gop">đóng góp bài viết</a>.</p>
+      </div>
+    ) : (
+      <ol class="list">
+        {articles.map((a, i) => (
+          <li>
+            <h2><a href={`/bai-viet/${a.slug}`}>{a.frontmatter.title}</a></h2>
+            <p>{a.frontmatter.description}</p>
+            <p class="meta">
+              {reviewers[i] ? `Thẩm định bởi ${reviewers[i]!.title} ${reviewers[i]!.name}` : 'Đã thẩm định'}, cập nhật <time datetime={a.frontmatter.updatedDate}>{formatDateVi(a.frontmatter.updatedDate)}</time>
+              {isReviewOverdue(a.frontmatter) && <span class="due">Đang chờ tái thẩm định</span>}
+            </p>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.5rem; }
+  .lede { color: var(--ink-soft); font-size: 1.1rem; max-width: var(--measure); margin: 0 0 2rem; }
+  .list { list-style: none; padding: 0; margin: 0; max-width: 50rem; border-top: 2px solid var(--ink); }
+  .list li { padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+  .list h2 { font-size: 1.25rem; margin: 0 0 0.35rem; }
+  .list p { margin: 0 0 0.35rem; max-width: var(--measure); }
+  .meta { font-size: 0.85rem; color: var(--ink-soft); }
+  .due { margin-left: 0.5rem; font-weight: 600; color: #6b4600; }
+  .empty { border: 1px dashed var(--rule); padding: 1.25rem; border-radius: var(--radius); max-width: var(--measure); }
+</style>

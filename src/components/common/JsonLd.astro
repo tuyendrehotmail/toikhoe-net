@@ -1,0 +1,6 @@
+---
+import { jsonLd } from '../../lib/text';
+interface Props { data: unknown }
+const { data } = Astro.props;
+---
+<script type="application/ld+json" set:html={jsonLd(data)} is:inline />

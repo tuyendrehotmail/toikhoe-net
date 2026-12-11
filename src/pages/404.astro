@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+export const prerender = false;
+Astro.response.status = 404;
+---
+<BaseLayout title="Không tìm thấy trang" description="Trang bạn tìm không tồn tại hoặc bài viết đang chờ thẩm định." noindex>
+  <div class="tk-container page">
+    <h1>Không tìm thấy trang</h1>
+    <p>Đường dẫn có thể đã thay đổi, hoặc bài viết đang được bác sĩ thẩm định lại nên tạm ẩn.</p>
+    <p><button type="button" class="tk-btn tk-btn--solid" data-open-search>Tìm bài viết</button> <a class="tk-btn" href="/">Về trang chủ</a></p>
+    <p>Khi khẩn cấp: <a href="/so-cuu-khan-cap">cẩm nang sơ cứu</a> hoặc gọi <a href="tel:115">115</a>.</p>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-block: 3rem; max-width: 40rem; }
+  h1 { font-size: 2rem; }
+</style>

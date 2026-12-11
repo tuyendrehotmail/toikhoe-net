@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../lib/categories';
+
+export const prerender = true;
+
+const site = (Astro.site?.toString() ?? 'https://toikhoe.net/').replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalOrganization',
+    name: 'Tôi Khỏe',
+    alternateName: 'toikhoe.net',
+    url: `${site}/`,
+    logo: `${site}/icons/icon-512.png`,
+    description: 'Cổng tri thức chăm sóc sức khỏe cộng đồng mã nguồn mở, nội dung được bác sĩ thẩm định.',
+    areaServed: { '@type': 'Country', name: 'Việt Nam' },
+    knowsLanguage: 'vi',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Tôi Khỏe',
+    url: `${site}/`,
+    inLanguage: 'vi',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+  },
+];
+
+const quick = [
+  { label: 'Người lớn ngất, không thở', href: '/so-cuu-khan-cap#ngung-tim' },
+  { label: 'Méo miệng, yếu nửa người', href: '/so-cuu-khan-cap#dot-quy' },
+  { label: 'Bị bỏng', href: '/so-cuu-khan-cap#bong' },
+  { label: 'Hóc dị vật', href: '/so-cuu-khan-cap#hoc-di-vat' },
+];
+---
+<BaseLayout
+  title="Tôi Khỏe — kiến thức sức khỏe cộng đồng, bác sĩ thẩm định"
+  description="Hướng dẫn chăm sóc sức khỏe bằng tiếng Việt dễ hiểu: sơ cứu, bệnh mạn tính, mẹ và bé, người cao tuổi. Mỗi bài được bác sĩ thẩm định, đọc được cả khi mất mạng."
+  path="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero" aria-labelledby="hoi">
+    <div class="tk-container hero-grid">
+      <div class="ask">
+        <h1 id="hoi">Bạn đang lo về điều gì?</h1>
+        <p class="sub">Tìm hướng dẫn sức khỏe viết bằng tiếng Việt dễ hiểu, được bác sĩ thẩm định. Gõ có dấu hay không dấu đều được.</p>
+        <form data-search-form role="search" class="search" action="/" method="get">
+          <label for="home-q" class="sr-only">Tìm kiếm bài viết</label>
+          <input id="home-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ví dụ: đo huyết áp, sot xuat huyet…" />
+          <button class="tk-btn tk-btn--solid" type="submit">Tìm</button>
+        </form>
+        <p class="alt">Hoặc <button type="button" class="linkish" data-open-assistant>đặt câu hỏi</button> để nhận câu trả lời kèm nguồn từ các bài đã thẩm định.</p>
+      </div>
+
+      <aside class="urgent tk-box" aria-labelledby="khan-cap">
+        <h2 id="khan-cap">Đang có người cần cấp cứu?</h2>
+        <a href="tel:115" class="tk-btn tk-btn--alarm big">Gọi 115</a>
+        <p>Trong lúc chờ xe cấp cứu:</p>
+        <ul>{quick.map((q) => <li><a href={q.href}>{q.label}</a></li>)}</ul>
+        <a href="/so-cuu-khan-cap" class="more">Mở cẩm nang sơ cứu đầy đủ (đọc được khi mất mạng)</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="tk-container cats" aria-labelledby="chuyen-muc">
+    <h2 id="chuyen-muc">Chuyên mục</h2>
+    <ul>
+      {CATEGORIES.map((c) => (
+        <li>
+          <a href={`/chuyen-muc/${c.slug}`}>{c.name}</a>
+          <p>{c.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="tk-container trust" aria-labelledby="quy-trinh">
+    <h2 id="quy-trinh">Vì sao bạn có thể tin bài viết ở đây</h2>
+    <ol>
+      <li><strong>Biên tập.</strong> Bài viết dựa trên hướng dẫn của Tổ chức Y tế Thế giới (WHO), Bộ Y tế và tài liệu khoa học, viết lại bằng ngôn ngữ đời thường.</li>
+      <li><strong>Bác sĩ thẩm định.</strong> Chỉ bài đã được bác sĩ trong <a href="/hoi-dong-chuyen-mon">hội đồng chuyên môn</a> duyệt mới được hiển thị. Tên người duyệt và ngày duyệt ghi rõ trên từng bài.</li>
+      <li><strong>Tái thẩm định định kỳ.</strong> Mỗi bài có hạn duyệt lại, thường là 12 tháng. Bài quá hạn được đánh dấu “Đang chờ tái thẩm định”.</li>
+    </ol>
+    <p class="open">Mã nguồn mở theo Apache 2.0, nội dung theo CC BY 4.0: trạm y tế, trường học và tổ chức cộng đồng được tự do in và chia sẻ. <a href="/giay-phep-mo">Đọc giấy phép mở</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { background: var(--surface); border-bottom: 1px solid var(--rule); }
+  .hero-grid { display: grid; gap: 2rem; padding-block: 2.5rem 3rem; align-items: start; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); padding-block: 4rem; gap: 3.5rem; } }
+  h1 { font-size: clamp(2.2rem, 1.3rem + 4.2vw, 3.6rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 1rem; color: var(--leaf); max-width: 14ch; }
+  .sub { font-size: 1.12rem; color: var(--ink-soft); max-width: 40ch; margin: 0 0 1.5rem; }
+  .search { display: flex; gap: 0.5rem; max-width: 36rem; }
+  .search input { flex: 1; min-width: 0; min-height: 56px; padding: 0 1rem; border: 2px solid var(--leaf); border-radius: var(--radius); font-size: 1.05rem; }
+  .search button { min-height: 56px; padding-inline: 1.5rem; }
+  .alt { margin: 1rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+  .linkish { font: inherit; color: var(--indigo); background: none; border: 0; padding: 0.25rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; min-height: 44px; }
+  .urgent { border: 2px solid var(--alarm); border-radius: 8px; padding: 1.25rem 1.35rem; background: var(--alarm-tint); }
+  .urgent h2 { font-size: 1.2rem; margin: 0 0 0.85rem; color: var(--alarm); }
+  .big { width: 100%; box-sizing: border-box; min-height: 60px; font-size: 1.3rem; }
+  .urgent p { margin: 1rem 0 0.25rem; font-weight: 600; }
+  .urgent ul { margin: 0 0 0.75rem; padding-left: 1.2rem; }
+  .urgent li a { display: block; padding: 0.3rem 0; }
+  .more { font-size: 0.9rem; }
+  .cats { padding-top: 3rem; }
+  .cats h2, .trust h2 { font-size: 1.6rem; margin: 0 0 1rem; }
+  .cats ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 2.5rem; border-top: 2px solid var(--ink); }
+  @media (min-width: 768px) { .cats ul { grid-template-columns: 1fr 1fr; } }
+  .cats li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .cats li a { font-size: 1.15rem; font-weight: 600; }
+  .cats li p { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.93rem; }
+  .trust { padding-top: 3.5rem; }
+  .trust ol { max-width: var(--measure); padding-left: 1.4rem; margin: 0; }
+  .trust li { margin: 0 0 0.75rem; }
+  .trust li::marker { font-weight: 700; color: var(--leaf); }
+  .open { max-width: var(--measure); color: var(--ink-soft); font-size: 0.95rem; }
+</style>
