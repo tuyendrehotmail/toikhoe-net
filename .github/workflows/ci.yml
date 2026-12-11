@@ -1,0 +1,62 @@
+# Kiểm tra tự động mỗi lần đẩy code hoặc mở pull request:
+# kiểu TypeScript → build (kèm kiểm tra schema mọi bài) → 100 ca kiểm thử API → build ảnh Docker.
+name: Kiểm tra
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build và kiểm thử API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cài thư viện
+        run: npm ci --no-audit --no-fund
+
+      - name: Kiểm tra kiểu TypeScript
+        run: npx tsc --noEmit
+
+      - name: Build + kiểm tra schema bài viết + lập chỉ mục Pagefind
+        run: npm run build
+
+      - name: Kiểm thử end-to-end API (phải đạt 100%)
+        run: npm run test:api
+
+  docker:
+    name: Build ảnh Docker và kiểm tra Caddyfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build ảnh
+        run: docker build -t toikhoe-net:ci .
+
+      - name: Kiểm tra cấu hình Caddy
+        run: >
+          docker run --rm -e DOMAIN=toikhoe.net
+          -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro"
+          caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Kiểm tra cấu hình compose cho VPS
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
