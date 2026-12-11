@@ -31,6 +31,10 @@ jobs:
       - name: Cài thư viện
         run: npm ci --no-audit --no-fund
 
+      # .astro/ không nằm trong Git — sinh khai báo kiểu (astro:content…) trước khi kiểm tra
+      - name: Sinh kiểu Astro
+        run: npx astro sync
+
       - name: Kiểm tra kiểu TypeScript
         run: npx tsc --noEmit
 
