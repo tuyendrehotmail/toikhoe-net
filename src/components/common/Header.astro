@@ -86,10 +86,12 @@ const path = Astro.url.pathname;
   .call:hover { background: #861114; border-color: #861114; }
 
   .nav { background: var(--leaf); }
-  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.15rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.1rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .nav ul::-webkit-scrollbar { display: none; }
+  /* Máy tính: xuống dòng thay vì cuộn ngang để thấy đủ mọi chuyên mục */
+  @media (min-width: 1024px) { .nav ul { flex-wrap: wrap; overflow: visible; } }
   .nav a {
-    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 48px; padding: 0 0.8rem; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 48px; padding: 0 0.55rem; white-space: nowrap;
     color: #fff; text-decoration: none; font-size: 0.92rem; font-weight: 500; border-bottom: 4px solid transparent; border-top: 4px solid transparent;
   }
   .nav a:hover { background: var(--leaf-deep); }

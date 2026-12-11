@@ -386,3 +386,53 @@ collections:
       - { label: "Lưu offline (sơ cứu thiết yếu)", name: "offlineEssential", widget: "boolean", default: false }
       - { label: "Giấy phép", name: "license", widget: "hidden", default: "CC-BY-4.0" }
       - { label: "Nội dung (bắt đầu bằng ## — không dùng # H1)", name: "body", widget: "markdown" }
+  - name: y-hoc-co-truyen
+    label: "Y học cổ truyền"
+    folder: src/content/articles/y-hoc-co-truyen
+    extension: mdx
+    format: frontmatter
+    create: true
+    identifier_field: title
+    slug: "{{fields.slug}}"
+    summary: "{{title}} — {{reviewStatus}}"
+    fields:
+      - { label: "Tiêu đề", name: "title", widget: "string", pattern: ['^.{10,120}$', "10–120 ký tự"] }
+      - { label: "Slug (không dấu)", name: "slug", widget: "string", pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "chỉ a-z, 0-9, dấu gạch ngang"] }
+      - { label: "Mô tả ngắn", name: "description", widget: "text", pattern: ['^[\s\S]{50,220}$', "50–220 ký tự"] }
+      - { label: "Chuyên mục", name: "category", widget: "hidden", default: "y-hoc-co-truyen" }
+      - { label: "Tiêu đề SEO", name: "seoTitle", widget: "string", required: false, pattern: ['^.{0,70}$', "tối đa 70 ký tự"] }
+      - { label: "Meta description", name: "metaDescription", widget: "text", required: false, pattern: ['^[\s\S]{0,170}$', "tối đa 170 ký tự"] }
+      - { label: "Từ khóa", name: "keywords", widget: "list", required: false }
+      - { label: "Đối tượng", name: "audience", widget: "select", options: ["public", "patient", "caregiver", "health_worker"], default: "public" }
+      - label: "Mã ICD-11"
+        name: "icd11"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "Mã", name: "code", widget: "string" }
+          - { label: "Tên", name: "title", widget: "string" }
+      - { label: "Tóm tắt dễ hiểu (tối đa 6 ý)", name: "plainSummary", widget: "list", required: false, max: 6 }
+      - { label: "Dấu hiệu cần đi viện ngay", name: "redFlags", widget: "list", required: false }
+      - label: "Hỏi - Đáp"
+        name: "faq"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "Câu hỏi", name: "question", widget: "string" }
+          - { label: "Trả lời", name: "answer", widget: "text" }
+      - label: "Tài liệu tham khảo"
+        name: "references"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "Tên tài liệu", name: "title", widget: "string" }
+          - { label: "Nhà xuất bản / Tổ chức", name: "publisher", widget: "string" }
+          - { label: "URL", name: "url", widget: "string", required: false }
+          - { label: "Năm", name: "year", widget: "number", value_type: "int", required: false }
+      - { label: "Tác giả", name: "author", widget: "string", default: "Ban biên tập Tôi Khỏe" }
+      - { label: "Trạng thái", name: "reviewStatus", widget: "hidden", default: "draft" }
+      - { label: "Ngày xuất bản", name: "publishedDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { label: "Ngày cập nhật", name: "updatedDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { label: "Lưu offline (sơ cứu thiết yếu)", name: "offlineEssential", widget: "boolean", default: false }
+      - { label: "Giấy phép", name: "license", widget: "hidden", default: "CC-BY-4.0" }
+      - { label: "Nội dung (bắt đầu bằng ## — không dùng # H1)", name: "body", widget: "markdown" }

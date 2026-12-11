@@ -10,6 +10,7 @@ const categories = [
   ['dinh-duong-loi-song', 'Dinh dưỡng & Lối sống'],
   ['suc-khoe-tam-than', 'Sức khỏe tâm thần'],
   ['nguoi-cao-tuoi', 'Người cao tuổi'],
+  ['y-hoc-co-truyen', 'Y học cổ truyền'],
 ];
 
 const fields = (cat) => `

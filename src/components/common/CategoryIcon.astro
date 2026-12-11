@@ -1,23 +1,26 @@
 ---
-/** Biểu tượng nét đơn giản cho từng chuyên mục (trang trí — luôn đi kèm tên chuyên mục bằng chữ). */
-interface Props { slug: string; size?: number }
-const { slug, size = 28 } = Astro.props;
+/** Biểu tượng cho từng chuyên mục (trang trí — luôn đi kèm tên chuyên mục bằng chữ).
+ *  Hình vẽ lấy từ Tabler Icons (https://tabler.io/icons), giấy phép MIT © Paweł Kuna. */
+interface Props { slug: string; size?: number; strokeWidth?: number }
+const { slug, size = 28, strokeWidth = 1.8 } = Astro.props;
 const paths: Record<string, string> = {
-  // Hộp sơ cứu
-  'so-cuu-cap-cuu': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 10.5v6M9 13.5h6"/>',
-  // Tim + nhịp
-  'benh-khong-lay': '<path d="M20.8 8.6a5 5 0 0 0-8.8-3.2A5 5 0 0 0 3.2 8.6c0 5.4 8.8 11 8.8 11s8.8-5.6 8.8-11Z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h7"/>',
-  // Vi khuẩn
-  'benh-truyen-nhiem': '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M5.6 18.4l2.9-2.9M15.5 8.5l2.9-2.9"/>',
-  // Mẹ bế con
-  'ba-me-tre-em': '<circle cx="9" cy="5" r="2.2"/><path d="M5 21v-5a4 4 0 0 1 8 0"/><circle cx="16.5" cy="11.5" r="1.8"/><path d="M13 21v-1.5a3.5 3.5 0 0 1 7 0V21"/>',
-  // Táo
-  'dinh-duong-loi-song': '<path d="M12 7c-2-1.6-6-1.4-7 2.4-1 3.8 1.4 10.6 4.6 10.6 1 0 1.6-.6 2.4-.6s1.4.6 2.4.6c3.2 0 5.6-6.8 4.6-10.6C18 5.6 14 5.4 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
-  // Đầu + tâm trí
-  'suc-khoe-tam-than': '<path d="M9 21v-3.2A7 7 0 1 1 18.6 12l1.4 3.4h-2V18a2 2 0 0 1-2 2h-2v1"/><path d="M10 10.5a2.5 2.5 0 0 1 4-2 2.5 2.5 0 0 1 0 4"/>',
-  // Gậy chống
-  'nguoi-cao-tuoi': '<circle cx="11" cy="4.5" r="2"/><path d="M11 8v6l-2 7M11 14l2.5 7M8 10.5l3-2.5 3 2.5M17 12v9M17 12a2 2 0 0 0-2-2"/>',
+  // Hộp sơ cứu — Tabler Icons: first-aid-kit
+  'so-cuu-cap-cuu': '<path d="M8 8v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M4 10a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -8"/><path d="M10 14h4"/><path d="M12 12v4"/>',
+  // Tim và nhịp tim — Tabler Icons: heartbeat
+  'benh-khong-lay': '<path d="M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572"/><path d="M3 13h2l2 3l2 -6l1 3h3"/>',
+  // Vi rút — Tabler Icons: virus
+  'benh-truyen-nhiem': '<path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/><path d="M12 7v-4"/><path d="M11 3h2"/><path d="M15.536 8.464l2.828 -2.828"/><path d="M17.657 4.929l1.414 1.414"/><path d="M17 12h4"/><path d="M21 11v2"/><path d="M15.535 15.536l2.829 2.828"/><path d="M19.071 17.657l-1.414 1.414"/><path d="M12 17v4"/><path d="M13 21h-2"/><path d="M8.465 15.536l-2.829 2.828"/><path d="M6.343 19.071l-1.413 -1.414"/><path d="M7 12h-4"/><path d="M3 13v-2"/><path d="M8.464 8.464l-2.828 -2.828"/><path d="M4.929 6.343l1.414 -1.413"/>',
+  // Xe nôi — Tabler Icons: baby-carriage
+  'ba-me-tre-em': '<path d="M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6"/><path d="M6 9h14"/><path d="M9 17l1 -3"/><path d="M16 14l1 3"/>',
+  // Bát rau — Tabler Icons: salad
+  'dinh-duong-loi-song': '<path d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1"/><path d="M18.5 11c.351 -1.017 .426 -2.236 .5 -3.714v-1.286h-2.256c-2.83 0 -4.616 .804 -5.64 2.076"/><path d="M5.255 11.008a12.204 12.204 0 0 1 -.255 -2.008v-1h1.755c.98 0 1.801 .124 2.479 .35"/><path d="M8 8l1 -4l4 2.5"/><path d="M13 11v-.5a2.5 2.5 0 1 0 -5 0v.5"/>',
+  // Bộ não — Tabler Icons: brain
+  'suc-khoe-tam-than': '<path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/>',
+  // Người chống gậy — Tabler Icons: old
+  'nguoi-cao-tuoi': '<path d="M11 21l-1 -4l-2 -3v-6"/><path d="M5 14l-1 -3l4 -3l3 2l3 .5"/><path d="M6 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M7 17l-2 4"/><path d="M16 21v-8.5a1.5 1.5 0 0 1 3 0v.5"/>',
+  // Cây thuốc — Tabler Icons: plant-2
+  'y-hoc-co-truyen': '<path d="M2 9a10 10 0 1 0 20 0"/><path d="M12 19a10 10 0 0 1 10 -10"/><path d="M2 9a10 10 0 0 1 10 10"/><path d="M12 4a9.7 9.7 0 0 1 2.99 7.5"/><path d="M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5"/>',
 };
 const d = paths[slug] ?? '<circle cx="12" cy="12" r="8"/>';
 ---
-<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={d} />
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={d} />

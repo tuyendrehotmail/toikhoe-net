@@ -78,6 +78,7 @@ Quy tắc màu:
 - **ReviewerBadge**: tên người thẩm định, ngày thẩm định, hạn tái thẩm định; nếu quá hạn hiển thị "Đang chờ tái thẩm định" bằng chữ, không chỉ màu. Hồ sơ mẫu (`isSample: true`) phải ghi rõ "Hồ sơ mẫu".
 - **EmergencyRedFlags**: nền `--alarm-tint`, viền trái 6px `--alarm`, luôn kèm liên kết `tel:115`.
 - Không hiển thị bài viết chưa `medically_approved` ở giao diện công khai.
+- **TraditionalMedicineSafety**: tự hiện ngay sau khối dấu hiệu nguy hiểm trên mọi bài chuyên mục `y-hoc-co-truyen` (dùng kèm không thay thuốc, nhóm cần hỏi thầy thuốc, tương tác thuốc, khi nào ngừng). Bài chuyên mục này cần người thẩm định có chuyên môn y học cổ truyền, nguồn tham khảo chính thống (Dược điển Việt Nam, Bộ Y tế, Cục Quản lý Y Dược cổ truyền), và không ghi liều dược liệu khi chưa có nguồn.
 
 ## 7. In A4
 

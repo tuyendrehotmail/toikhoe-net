@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/common/Breadcrumbs.astro';
 import PlainSummary from '../components/medical/PlainSummary.astro';
 import EmergencyRedFlags from '../components/medical/EmergencyRedFlags.astro';
+import TraditionalMedicineSafety from '../components/medical/TraditionalMedicineSafety.astro';
 import ReviewerBadge from '../components/medical/ReviewerBadge.astro';
 import MedicalDisclaimer from '../components/medical/MedicalDisclaimer.astro';
 import type { Article } from '../lib/article-manager';
@@ -84,6 +85,7 @@ if (fm.faq.length) {
       <ReviewerBadge reviewer={reviewer} author={fm.author} lastReviewedDate={fm.lastReviewedDate} nextReviewDue={fm.nextReviewDue} updatedDate={fm.updatedDate} overdue={overdue} />
       <PlainSummary items={fm.plainSummary} />
       <EmergencyRedFlags items={fm.redFlags} />
+      {category.slug === 'y-hoc-co-truyen' && <TraditionalMedicineSafety />}
 
       {toc.length >= 3 && (
         <nav class="toc no-print" aria-labelledby="muc-luc">

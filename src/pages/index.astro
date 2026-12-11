@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryIcon from '../components/common/CategoryIcon.astro';
-import { CATEGORIES, getCategory } from '../lib/categories';
+import { CATEGORIES, getCategory, toneStyle } from '../lib/categories';
 import { getReviewer, listPublishedArticles } from '../lib/article-manager';
 import { formatDateVi } from '../lib/text';
 
@@ -124,7 +124,7 @@ const popular = published.slice(0, 5).map((a) => ({ href: `/bai-viet/${a.slug}`,
         return (
           <li>
             <a href={`/chuyen-muc/${c.slug}`} class="cat">
-              <span class="cat-ico"><CategoryIcon slug={c.slug} /></span>
+              <span class="cat-ico" style={toneStyle(c.slug)}><CategoryIcon slug={c.slug} size={30} strokeWidth={1.7} /></span>
               <span class="cat-text">
                 <span class="cat-name">{c.name}</span>
                 <span class="cat-desc">{c.description}</span>
@@ -237,7 +237,9 @@ const popular = published.slice(0, 5).map((a) => ({ href: `/bai-viet/${a.slug}`,
   .cats li:last-child { border-bottom: 0; }
   @media (min-width: 768px) { .cats li:nth-last-child(2):nth-child(odd) { border-bottom: 0; } }
   .cat { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 0; text-decoration: none; color: var(--ink); }
-  .cat-ico { flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--leaf-tint); color: var(--leaf); display: grid; place-items: center; }
+  .cat-ico { flex: none; width: 3.5rem; height: 3.5rem; border-radius: 16px; background: var(--cat-bg); color: var(--cat-fg); display: grid; place-items: center; }
+  .cat:hover .cat-ico { box-shadow: inset 0 0 0 2px var(--cat-fg); }
+  html[data-contrast="high"] .cat-ico { background: #fff; color: #000; box-shadow: inset 0 0 0 2px #000; }
   .cat-text { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
   .cat-name { font-weight: 700; font-size: 1.12rem; color: var(--indigo); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; }
   .cat:hover .cat-name { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
