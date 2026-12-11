@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import CategoryIcon from '../../components/common/CategoryIcon.astro';
+import LeadForm from '../../components/leads/LeadForm.astro';
 import { getCategory, toneStyle } from '../../lib/categories';
 import { getReviewer, isReviewOverdue, listPublishedArticles } from '../../lib/article-manager';
 import { formatDateVi } from '../../lib/text';
@@ -70,6 +71,7 @@ Astro.response.headers.set('cache-control', 'public, max-age=60, stale-while-rev
         ))}
       </ol>
     )}
+    <LeadForm category={category.slug} />
   </div>
 </BaseLayout>
 <style>

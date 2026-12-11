@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { env } from '../lib/env';
+import { POLICY_VERSION } from '../lib/leads';
+import { formatDateVi } from '../lib/text';
+export const prerender = false;
+// Tên pháp nhân và đầu mối liên hệ do toikhoe.vn cung cấp qua biến môi trường — không ghi cứng, không tự đặt.
+const controller = env('DATA_CONTROLLER_NAME', 'Đơn vị vận hành sàn toikhoe.vn');
+const contact = env('DATA_CONTROLLER_CONTACT');
+const days = env('LEAD_OUTBOX_MAX_DAYS', '7');
+---
+<BaseLayout title="Chính sách dữ liệu cá nhân" description="Tôi Khỏe thu thập thông tin gì khi bạn đăng ký nhận tư vấn từ toikhoe.vn, dùng vào việc gì, lưu bao lâu và cách rút lại đồng ý.">
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Chính sách dữ liệu', href: '/chinh-sach-du-lieu' }]} />
+    <h1>Chính sách dữ liệu cá nhân</h1>
+    <p class="lede">Đọc bài trên Tôi Khỏe không cần đăng ký và không cần cung cấp thông tin cá nhân. Chính sách này chỉ áp dụng khi bạn <strong>tự điền</strong> form “nhận tư vấn” ở cuối bài.</p>
+
+    <h2>Ai xử lý dữ liệu của bạn</h2>
+    <p>Tôi Khỏe (toikhoe.net) thuộc hệ sinh thái của sàn thương mại điện tử toikhoe.vn. Bên kiểm soát dữ liệu: <strong>{controller}</strong>.{contact && <> Liên hệ về dữ liệu cá nhân: <strong>{contact}</strong>.</>}</p>
+
+    <h2>Chúng tôi thu thập gì</h2>
+    <ul>
+      <li>Họ tên, số điện thoại di động, bạn có muốn được liên hệ qua Zalo hay không.</li>
+      <li>Chủ đề sức khỏe bạn quan tâm, bạn đăng ký cho bản thân hay người thân, và bạn muốn được gọi tư vấn hay nhận bài hướng dẫn.</li>
+      <li>Bài viết bạn đang đọc khi đăng ký và nguồn truy cập (ví dụ một chiến dịch quảng cáo), để biết bài nào hữu ích.</li>
+    </ul>
+    <p>Chủ đề sức khỏe bạn quan tâm có thể cho biết tình trạng sức khỏe của bạn hoặc người thân, nên được coi là <strong>dữ liệu cá nhân nhạy cảm</strong>. Chúng tôi chỉ nhận khi bạn tự tích ô đồng ý. Chúng tôi <strong>không</strong> hỏi chẩn đoán, kết quả xét nghiệm hay tên thuốc bạn đang dùng.</p>
+
+    <h2>Dùng vào việc gì</h2>
+    <ul>
+      <li><strong>Khi bạn đồng ý ô bắt buộc:</strong> toikhoe.vn liên hệ để tư vấn hoặc gửi bài hướng dẫn theo chủ đề bạn chọn.</li>
+      <li><strong>Chỉ khi bạn tích thêm ô không bắt buộc:</strong> gửi thông tin ưu đãi sản phẩm.</li>
+      <li>Thống kê tổng hợp (số đăng ký theo chủ đề, theo bài) để cải thiện nội dung — không gắn với tên hay số điện thoại.</li>
+    </ul>
+    <p>Nội dung bài viết y khoa trên Tôi Khỏe độc lập với hoạt động kinh doanh: bài được bác sĩ thẩm định, không quảng cáo sản phẩm. Trợ lý Hỏi - Đáp không thu thập thông tin liên hệ.</p>
+
+    <h2>Lưu ở đâu, bao lâu</h2>
+    <ul>
+      <li>Trang Tôi Khỏe <strong>không giữ danh sách khách hàng</strong>. Thông tin liên hệ được chuyển ngay sang hệ thống quản lý khách hàng của toikhoe.vn qua kết nối mã hóa, rồi bị xóa khỏi máy chủ của trang. Nếu chưa chuyển được (ví dụ do sự cố kết nối), thông tin bị xóa sau tối đa {days} ngày.</li>
+      <li>Trang chỉ giữ nhật ký đồng ý: mã đăng ký, số điện thoại đã được mã hóa một chiều (không đọc ngược được), ô đồng ý bạn đã chọn, thời điểm và phiên bản chính sách — để chứng minh bạn đã đồng ý hoặc đã rút đồng ý.</li>
+      <li>Thời hạn lưu tại toikhoe.vn theo chính sách bảo vệ dữ liệu của toikhoe.vn.</li>
+    </ul>
+
+    <h2>Quyền của bạn</h2>
+    <ul>
+      <li>Rút lại đồng ý và yêu cầu xóa dữ liệu bất kỳ lúc nào tại trang <a href="/rut-dong-y">Rút đồng ý</a>. Rút đồng ý không ảnh hưởng việc bạn đọc bài trên trang.</li>
+      <li>Yêu cầu xem, sửa thông tin của mình qua đầu mối liên hệ ở trên.</li>
+    </ul>
+
+    <h2>Không bán, không theo dõi quảng cáo</h2>
+    <p>Chúng tôi không bán dữ liệu và không chia sẻ cho bên thứ ba ngoài toikhoe.vn. Các trang bài viết không gắn mã theo dõi của mạng quảng cáo (như Facebook Pixel). Nguồn truy cập chỉ được lưu trên máy của bạn và chỉ gửi đi khi bạn bấm “Gửi đăng ký”.</p>
+
+    <p class="ver">Phiên bản chính sách: {formatDateVi(POLICY_VERSION)}. Căn cứ: Nghị định 13/2023/NĐ-CP và Luật Bảo vệ dữ liệu cá nhân.</p>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; max-width: 50rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+  .lede { color: var(--ink-soft); font-size: 1.08rem; }
+  p, ul { max-width: var(--measure); }
+  li { margin: 0.35rem 0; }
+  .ver { margin-top: 2rem; font-size: 0.9rem; color: var(--ink-soft); }
+</style>

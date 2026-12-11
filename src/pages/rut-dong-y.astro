@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { leadsEnabled } from '../lib/leads';
+export const prerender = false;
+const sent = Astro.url.searchParams.has('da-gui');
+const error = Astro.url.searchParams.get('loi');
+const enabled = leadsEnabled();
+---
+<BaseLayout title="Rút đồng ý và xóa dữ liệu" description="Ngừng nhận liên hệ từ toikhoe.vn và yêu cầu xóa thông tin bạn đã đăng ký." noindex>
+  <div class="tk-container page">
+    <Breadcrumbs items={[{ name: 'Trang chủ', href: '/' }, { name: 'Rút đồng ý', href: '/rut-dong-y' }]} />
+    <h1>Rút đồng ý và xóa dữ liệu</h1>
+    {sent ? (
+      <p class="ok" role="status">Đã ghi nhận yêu cầu. toikhoe.vn sẽ ngừng liên hệ và xóa thông tin gắn với số điện thoại này.</p>
+    ) : !enabled ? (
+      <p>Hiện trang chưa nhận đăng ký tư vấn nên không có thông tin nào của bạn được lưu.</p>
+    ) : (
+      <>
+        <p class="lede">Nhập số điện thoại bạn đã đăng ký. Chúng tôi sẽ ngừng liên hệ và yêu cầu toikhoe.vn xóa thông tin của bạn. Xem thêm <a href="/chinh-sach-du-lieu">chính sách dữ liệu</a>.</p>
+        {error && <p class="err" role="alert">{error}</p>}
+        <form method="post" action="/api/v1/leads/withdraw" class="tk-panel form">
+          <div class="hp" aria-hidden="true"><label>Trang web <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <label for="wd-phone">Số điện thoại di động</label>
+          <input id="wd-phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="0912 345 678" />
+          <button type="submit" class="tk-btn tk-btn--solid">Rút đồng ý và xóa dữ liệu</button>
+        </form>
+      </>
+    )}
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 1.5rem; max-width: 40rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+  .lede { color: var(--ink-soft); }
+  .form { display: grid; gap: 0.6rem; padding: 1.25rem; margin-top: 1rem; }
+  label { font-weight: 600; }
+  input[type="tel"] { min-height: 52px; padding: 0 0.85rem; border: 2px solid var(--rule); border-radius: var(--radius); font: inherit; }
+  .ok, .err { padding: 0.75rem 1rem; border-radius: var(--radius); font-weight: 600; }
+  .ok { background: var(--leaf-tint); color: var(--leaf-deep); }
+  .err { background: var(--alarm-tint); color: var(--alarm); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>

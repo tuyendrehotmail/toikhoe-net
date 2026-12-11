@@ -64,7 +64,7 @@ export const paths = {
 };
 
 /** Ghép đường dẫn và đảm bảo kết quả nằm trong thư mục gốc (chống path traversal). */
-function safeJoin(root: string, ...parts: string[]): string {
+export function safeJoin(root: string, ...parts: string[]): string {
   const resolvedRoot = path.resolve(root);
   const p = path.resolve(resolvedRoot, ...parts);
   if (p !== resolvedRoot && !p.startsWith(resolvedRoot + path.sep)) {
@@ -222,7 +222,7 @@ export function serializeArticle(fm: ArticleFrontmatter, body: string): string {
   return matter.stringify(`\n${body.trim()}\n`, clean(ordered));
 }
 
-async function atomicWrite(filePath: string, content: string) {
+export async function atomicWrite(filePath: string, content: string) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
   await fs.writeFile(tmp, content, 'utf8');

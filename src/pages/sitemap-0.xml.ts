@@ -23,6 +23,7 @@ export const GET: APIRoute = async () => {
     { loc: `${site}/hoi-dong-chuyen-mon`, priority: '0.5' },
     { loc: `${site}/gioi-thieu`, priority: '0.4' },
     { loc: `${site}/giay-phep-mo`, priority: '0.3' },
+    { loc: `${site}/chinh-sach-du-lieu`, priority: '0.2' },
   ];
   const body = urls
     .map((u) => `  <url><loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`)

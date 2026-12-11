@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/common/Breadcrumbs.astro';
 import PlainSummary from '../components/medical/PlainSummary.astro';
 import EmergencyRedFlags from '../components/medical/EmergencyRedFlags.astro';
 import TraditionalMedicineSafety from '../components/medical/TraditionalMedicineSafety.astro';
+import LeadForm from '../components/leads/LeadForm.astro';
 import ReviewerBadge from '../components/medical/ReviewerBadge.astro';
 import MedicalDisclaimer from '../components/medical/MedicalDisclaimer.astro';
 import type { Article } from '../lib/article-manager';
@@ -130,6 +131,7 @@ if (fm.faq.length) {
         Nội dung theo giấy phép <a href="https://creativecommons.org/licenses/by/4.0/deed.vi" rel="license">CC BY 4.0</a>: bạn được sao chép, in, chia sẻ và chỉnh sửa, kể cả cho mục đích thương mại, với điều kiện ghi nguồn “Tôi Khỏe — toikhoe.net/bai-viet/{article.slug}”.
       </p>
       <p class="print-only">Nguồn: toikhoe.net/bai-viet/{article.slug} — CC BY 4.0 — In ngày {formatDateVi(new Date().toISOString().slice(0, 10))}</p>
+      <LeadForm category={category.slug} articleSlug={article.slug} />
     </article>
 
     {related.length > 0 && (

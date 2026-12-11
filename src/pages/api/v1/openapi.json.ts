@@ -38,6 +38,7 @@ export const GET: APIRoute = () => {
       { name: 'Review', description: 'Duyệt bài y khoa' },
       { name: 'SEO', description: 'Đo lường & kiểm toán SEO' },
       { name: 'Public', description: 'Dữ liệu mở & trợ lý (không cần xác thực)' },
+      { name: 'Leads', description: 'Thu lead có đồng ý cho toikhoe.vn — xem docs/tich-hop-erp.md' },
     ],
     paths: {
       '/api/v1/admin/articles': {
@@ -104,6 +105,42 @@ export const GET: APIRoute = () => {
           tags: ['Public'], operationId: 'askAssistant', summary: 'Hỏi đáp dựa trên bài viết đã duyệt (Grounded RAG)', security: [],
           requestBody: { required: true, content: jsonContent({ type: 'object', required: ['question'], properties: { question: { type: 'string', minLength: 3, maxLength: 500 } } }) },
           responses: { '200': { description: 'OK', content: jsonContent({ type: 'object' }) }, '429': errors['429'] },
+        },
+      },
+      '/api/v1/leads': {
+        post: {
+          tags: ['Leads'], operationId: 'createLead', security: [],
+          summary: 'Người đọc đăng ký nhận tư vấn / bản tin từ toikhoe.vn (bắt buộc consentProcessing=true). Bật bằng LEADS_ENABLED=true.',
+          requestBody: { required: true, content: jsonContent({
+            type: 'object', required: ['name', 'phone', 'interest', 'consentProcessing'],
+            properties: {
+              name: { type: 'string', minLength: 2, maxLength: 60 },
+              phone: { type: 'string', description: 'Số di động Việt Nam, chấp nhận +84 / dấu cách' },
+              zalo: { type: 'boolean', description: 'Liên hệ qua Zalo số này' },
+              intent: { type: 'string', enum: ['tu-van', 'ban-tin'] },
+              interest: { type: 'string', enum: CATEGORY_SLUGS },
+              forWhom: { type: 'string', enum: ['ban-than', 'nguoi-than'] },
+              consentProcessing: { type: 'boolean', const: true },
+              consentMarketing: { type: 'boolean' },
+              sourcePath: { type: 'string' }, landingPath: { type: 'string' },
+              utm_source: { type: 'string' }, utm_medium: { type: 'string' }, utm_campaign: { type: 'string' }, utm_content: { type: 'string' }, utm_term: { type: 'string' },
+            },
+          }) },
+          responses: { '201': { description: 'Đã nhận', content: jsonContent({ type: 'object', properties: { id: { type: 'string' }, status: { type: 'string' } } }) }, '400': errors['400'], '403': errors['403'], '429': errors['429'], '503': { description: 'Chưa bật LEADS_ENABLED' } },
+        },
+      },
+      '/api/v1/leads/withdraw': {
+        post: {
+          tags: ['Leads'], operationId: 'withdrawConsent', security: [], summary: 'Rút đồng ý và yêu cầu xóa dữ liệu theo số điện thoại (luôn 202)',
+          requestBody: { required: true, content: jsonContent({ type: 'object', required: ['phone'], properties: { phone: { type: 'string' } } }) },
+          responses: { '202': { description: 'Đã ghi nhận' }, '400': errors['400'], '429': errors['429'] },
+        },
+      },
+      '/api/v1/admin/leads/metrics': {
+        get: {
+          tags: ['Leads'], operationId: 'leadMetrics', summary: 'Chỉ số lead tổng hợp theo ngày/chuyên mục/bài/chiến dịch — không có dữ liệu cá nhân (admin, seo_analyst)',
+          parameters: [{ name: 'from', in: 'query', schema: { type: 'string', format: 'date' } }, { name: 'to', in: 'query', schema: { type: 'string', format: 'date' } }, ...headers],
+          responses: { '200': { description: 'OK', content: jsonContent({ type: 'object' }) }, ...errors },
         },
       },
     },

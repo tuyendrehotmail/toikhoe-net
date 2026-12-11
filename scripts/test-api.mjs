@@ -10,6 +10,7 @@
  * Thoát với mã 1 nếu có bất kỳ kiểm tra nào thất bại.
  */
 import { spawn } from 'node:child_process';
+import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -40,6 +41,21 @@ const PORT = 4400 + Math.floor(Math.random() * 500);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SITE = 'https://toikhoe.net';
 
+// ───────────── Máy chủ webhook giả (đóng vai ERP toikhoe.vn) ─────────────
+const WEBHOOK_SECRET = key();
+const hooks = [];
+let hookStatus = 200;
+const hookServer = http.createServer((req, res) => {
+  let raw = '';
+  req.on('data', (c) => (raw += c));
+  req.on('end', () => {
+    hooks.push({ headers: req.headers, raw, status: hookStatus });
+    res.writeHead(hookStatus).end();
+  });
+});
+await new Promise((r) => hookServer.listen(0, '127.0.0.1', r));
+const HOOK_URL = `http://127.0.0.1:${hookServer.address().port}/webhooks/toikhoe`;
+
 const server = spawn(process.execPath, [entry], {
   cwd: root,
   env: {
@@ -58,6 +74,11 @@ const server = spawn(process.execPath, [entry], {
     ANTHROPIC_API_KEY: '', // kiểm thử chế độ trích đoạn, không gọi LLM
     UMAMI_API_URL: '',
     GSC_CREDENTIALS: '',
+    LEADS_ENABLED: 'true',
+    ERP_WEBHOOK_URL: HOOK_URL,
+    ERP_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    LEAD_RATE_LIMIT_PER_MINUTE: '100',
+    DATA_CONTROLLER_NAME: 'Pháp nhân thử nghiệm',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -359,6 +380,85 @@ async function run() {
   check('Bản ghi có thời gian, actor, vai trò, IP', !!createLog?.ts && createLog?.actor === 'bs-tran-van-hung' && createLog?.role === 'medical_reviewer' && !!createLog?.ip, JSON.stringify(createLog));
   check('Nhật ký không chứa khóa API', !fs.readFileSync(path.join(DATA_DIR, 'audit-logs.jsonl'), 'utf8').includes(KEYS.admin));
 
+  section('Thu lead cho toikhoe.vn (có đồng ý)');
+  const leadBase = { name: 'Nguyễn Thị Lan', phone: '+84 912 345 678', interest: 'benh-khong-lay', forWhom: 'nguoi-than', intent: 'tu-van', zalo: true, sourcePath: '/bai-viet/do-huyet-ap-tai-nha-dung-cach', utm_source: 'facebook', utm_campaign: 'huyet-ap-t12' };
+  const sameOrigin = { origin: BASE };
+  const policy = await call('GET', '/chinh-sach-du-lieu', { raw: true });
+  check('Trang chính sách dữ liệu 200, có tên pháp nhân từ cấu hình', policy.status === 200 && policy.text.includes('Pháp nhân thử nghiệm'));
+  const artPage = await call('GET', '/bai-viet/do-huyet-ap-tai-nha-dung-cach', { raw: true });
+  check('Bài thường có form đăng ký ở cuối, ghi rõ "Thông tin từ toikhoe.vn"', artPage.text.includes('id="dang-ky"') && artPage.text.includes('Thông tin từ toikhoe.vn'));
+  check('Hai ô đồng ý không được tích sẵn', !/name="consent(Processing|Marketing)"[^>]*checked/.test(artPage.text));
+  const aidPage = await call('GET', '/bai-viet/so-cuu-bong-nhiet-tai-nha', { raw: true });
+  check('Bài Sơ cứu & Cấp cứu KHÔNG có form đăng ký', aidPage.status === 200 && !aidPage.text.includes('id="dang-ky"'));
+  const noConsent = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase } });
+  check('Thiếu đồng ý xử lý dữ liệu → 400', noConsent.status === 400, String(noConsent.status));
+  const badPhone = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, phone: '12345', consentProcessing: true } });
+  check('Số điện thoại sai → 400', badPhone.status === 400);
+  const foreign = await call('POST', '/api/v1/leads', { headers: { origin: 'https://evil.example' }, body: { ...leadBase, consentProcessing: true } });
+  check('Gửi từ trang khác (Origin lạ) → 403', foreign.status === 403);
+  const badCat = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, interest: '../etc', consentProcessing: true } });
+  check('Chuyên mục không hợp lệ → 400', badCat.status === 400);
+
+  hooks.length = 0;
+  const lead = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, consentProcessing: true } });
+  check('Lead hợp lệ → 201 kèm mã lead_', lead.status === 201 && /^lead_/.test(lead.json?.id ?? ''), JSON.stringify(lead.json));
+  for (let i = 0; i < 30 && hooks.length === 0; i++) await sleep(100);
+  const hook = hooks[0];
+  const evt = hook ? JSON.parse(hook.raw) : null;
+  const expectSig = hook ? 'sha256=' + crypto.createHmac('sha256', WEBHOOK_SECRET).update(`${hook.headers['x-toikhoe-timestamp']}.${hook.raw}`).digest('hex') : '';
+  check('ERP nhận webhook lead.created', hook?.headers['x-toikhoe-event'] === 'lead.created' && evt?.type === 'lead.created');
+  check('Chữ ký HMAC-SHA256 khớp', !!hook && hook.headers['x-toikhoe-signature'] === expectSig);
+  check('Có mã sự kiện chống trùng (X-Toikhoe-Delivery = id)', !!hook && hook.headers['x-toikhoe-delivery'] === evt?.id);
+  check('Số điện thoại được chuẩn hóa về 0912345678', evt?.data?.phone === '0912345678');
+  check('Đồng ý tiếp thị mặc định false, xử lý = true', evt?.data?.consent?.processing === true && evt?.data?.consent?.marketing === false);
+  check('Nguồn: bài viết + UTM chiến dịch', evt?.data?.source?.articleSlug === 'do-huyet-ap-tai-nha-dung-cach' && evt?.data?.source?.utm?.campaign === 'huyet-ap-t12');
+  await sleep(150);
+  const outboxDir = path.join(DATA_DIR, 'leads', 'outbox');
+  check('ERP nhận xong → thông tin liên hệ bị xóa khỏi web (outbox rỗng)', !fs.existsSync(outboxDir) || fs.readdirSync(outboxDir).length === 0);
+  const consentsRaw = fs.readFileSync(path.join(DATA_DIR, 'leads', 'consents.jsonl'), 'utf8');
+  check('Nhật ký đồng ý không chứa tên hay số điện thoại', !consentsRaw.includes('Nguyễn Thị Lan') && !consentsRaw.includes('0912345678') && consentsRaw.includes('phoneHash'));
+
+  hooks.length = 0;
+  const bot = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, consentProcessing: true, website: 'http://spam' } });
+  await sleep(300);
+  check('Bot điền trường bẫy → trả 201 nhưng không gửi ERP', bot.status === 201 && hooks.length === 0);
+
+  const formRes = await fetch(`${BASE}/api/v1/leads`, {
+    method: 'POST', redirect: 'manual',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: BASE },
+    body: new URLSearchParams({ name: 'Trần Văn Ba', phone: '0987654321', interest: 'nguoi-cao-tuoi', consentProcessing: 'true', sourcePath: '/chuyen-muc/nguoi-cao-tuoi' }).toString(),
+  });
+  check('Form HTML không JavaScript → 303 sang /dang-ky-thanh-cong', formRes.status === 303 && formRes.headers.get('location') === '/dang-ky-thanh-cong');
+  const formErr = await fetch(`${BASE}/api/v1/leads`, {
+    method: 'POST', redirect: 'manual',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: BASE },
+    body: new URLSearchParams({ name: 'Trần Văn Ba', phone: '0987654321', interest: 'nguoi-cao-tuoi', sourcePath: '/chuyen-muc/nguoi-cao-tuoi' }).toString(),
+  });
+  check('Form HTML thiếu đồng ý → quay lại trang kèm thông báo lỗi', formErr.status === 303 && (formErr.headers.get('location') ?? '').startsWith('/chuyen-muc/nguoi-cao-tuoi?loi='));
+
+  // Chờ các lead trước (form HTML) gửi xong sang ERP rồi mới giả lập ERP lỗi.
+  for (let i = 0; i < 50 && fs.existsSync(outboxDir) && fs.readdirSync(outboxDir).length > 0; i++) await sleep(100);
+  hookStatus = 500;
+  hooks.length = 0;
+  await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, phone: '0333444555', consentProcessing: true } });
+  for (let i = 0; i < 30 && hooks.length === 0; i++) await sleep(100);
+  await sleep(150);
+  const pendingFiles = fs.existsSync(outboxDir) ? fs.readdirSync(outboxDir) : [];
+  check('ERP lỗi 500 → lead được giữ trong hàng đợi để gửi lại', hooks.length >= 1 && pendingFiles.length === 1);
+  const mLead = await call('GET', '/api/v1/admin/leads/metrics', { headers: auth('seo') });
+  check('Chỉ số lead (seo_analyst) 200, đếm theo chuyên mục/bài/chiến dịch', mLead.status === 200 && mLead.json?.leads >= 3 && mLead.json?.byArticle?.['do-huyet-ap-tai-nha-dung-cach'] >= 1 && mLead.json?.byCampaign?.['huyet-ap-t12'] >= 1, JSON.stringify(mLead.json));
+  check('Chỉ số báo có sự kiện gửi ERP đang lỗi', mLead.json?.delivery?.outboxFailing >= 1);
+  check('Chỉ số không chứa dữ liệu cá nhân', !mLead.text.includes('0912345678') && !mLead.text.includes('Nguyễn Thị Lan'));
+  check('Chỉ số lead không có khóa → 401', (await call('GET', '/api/v1/admin/leads/metrics')).status === 401);
+  check('Chỉ số lead với vai trò medical_reviewer → 403', (await call('GET', '/api/v1/admin/leads/metrics', { headers: auth('reviewer') })).status === 403);
+
+  const wd = await call('POST', '/api/v1/leads/withdraw', { headers: sameOrigin, body: { phone: '033 344 4555' } });
+  check('Rút đồng ý → 202', wd.status === 202);
+  const afterWd = fs.existsSync(outboxDir) ? fs.readdirSync(outboxDir).map((f) => JSON.parse(fs.readFileSync(path.join(outboxDir, f), 'utf8'))) : [];
+  check('Rút đồng ý → lead chưa gửi của số đó bị xóa, còn sự kiện consent_withdrawn chờ gửi', afterWd.length === 1 && afterWd[0].type === 'lead.consent_withdrawn');
+  check('Nhật ký ghi nhận yêu cầu rút đồng ý', fs.readFileSync(path.join(DATA_DIR, 'leads', 'consents.jsonl'), 'utf8').includes('"type":"withdraw"'));
+  hookStatus = 200;
+
   section('Giới hạn tần suất');
   let limited = null;
   for (let i = 0; i < 320 && !limited; i++) {
@@ -375,6 +475,7 @@ try {
   failures.push(`Lỗi không mong đợi: ${e.stack ?? e}`);
 } finally {
   server.kill();
+  hookServer.close();
   console.log(results.join('\n'));
   const total = passed + failures.length;
   console.log(`\n${failures.length ? '✗' : '✓'} ${passed}/${total} kiểm tra đạt (${total ? ((passed / total) * 100).toFixed(1) : 0}%)`);

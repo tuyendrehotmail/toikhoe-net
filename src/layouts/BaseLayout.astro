@@ -65,6 +65,22 @@ const umamiId = env('UMAMI_WEBSITE_ID');
     <Footer />
     <SearchDialog />
     <AssistantDialog />
+    <script is:inline>
+      // Ghi nguồn truy cập đầu tiên (UTM + trang vào) CHỈ trên máy người dùng, giữ 30 ngày.
+      // Chỉ gửi đi khi người dùng tự bấm "Gửi đăng ký" ở form tư vấn.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search), keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+          var old = JSON.parse(localStorage.getItem('tk-first-touch') || 'null');
+          var fresh = old && Date.now() - old.at < 30 * 864e5;
+          var hasUtm = keys.some(function (k) { return q.get(k); });
+          if (fresh && !hasUtm) return;
+          var t = { at: Date.now(), landingPath: location.pathname };
+          keys.forEach(function (k) { var v = q.get(k); if (v) t[k] = v.slice(0, 100); });
+          localStorage.setItem('tk-first-touch', JSON.stringify(t));
+        } catch (e) {}
+      })();
+    </script>
     {import.meta.env.PROD && (
       <script is:inline>
         if ('serviceWorker' in navigator) {

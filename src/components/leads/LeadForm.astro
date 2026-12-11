@@ -1,0 +1,152 @@
+---
+/**
+ * Form đăng ký nhận tư vấn / bản tin từ toikhoe.vn.
+ * - Chỉ hiện khi LEADS_ENABLED=true; đặt SAU toàn bộ nội dung y khoa, ghi rõ là thông tin từ toikhoe.vn.
+ * - Hai ô đồng ý tách riêng, mặc định để trống. Không hỏi chẩn đoán, không hỏi tên thuốc.
+ * - Hoạt động cả khi không có JavaScript (form gửi thường, máy chủ chuyển trang).
+ */
+import { CATEGORIES } from '../../lib/categories';
+import { leadsEnabled } from '../../lib/leads';
+
+interface Props { category: string; articleSlug?: string }
+const { category, articleSlug } = Astro.props;
+// Không mời đăng ký ở mục Sơ cứu & Cấp cứu: người đọc có thể đang trong tình huống khẩn cấp.
+const enabled = leadsEnabled() && category !== 'so-cuu-cap-cuu';
+const sourcePath = articleSlug ? `/bai-viet/${articleSlug}` : `/chuyen-muc/${category}`;
+const error = Astro.url.searchParams.get('loi');
+---
+{enabled && (
+  <section id="dang-ky" class="lead tk-panel no-print" aria-labelledby="dang-ky-tieu-de">
+    <p class="from">Thông tin từ toikhoe.vn — đơn vị vận hành trang này</p>
+    <h2 id="dang-ky-tieu-de">Cần người hướng dẫn chăm sóc tại nhà?</h2>
+    <p class="intro">Để lại số điện thoại, nhân viên tư vấn của toikhoe.vn sẽ gọi lại. Miễn phí, bạn có thể ngừng nhận bất kỳ lúc nào.</p>
+
+    {error && <p class="err" role="alert">{error}</p>}
+    <p class="status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+
+    <form method="post" action="/api/v1/leads" data-lead-form novalidate>
+      <input type="hidden" name="sourcePath" value={sourcePath} />
+      <input type="hidden" name="landingPath" value="" />
+      <input type="hidden" name="utm_source" value="" />
+      <input type="hidden" name="utm_medium" value="" />
+      <input type="hidden" name="utm_campaign" value="" />
+      <input type="hidden" name="utm_content" value="" />
+      <input type="hidden" name="utm_term" value="" />
+      <div class="hp" aria-hidden="true"><label>Trang web <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+      <div class="grid">
+        <p class="field">
+          <label for="lead-name">Họ và tên</label>
+          <input id="lead-name" name="name" type="text" required minlength="2" maxlength="60" autocomplete="name" />
+        </p>
+        <p class="field">
+          <label for="lead-phone">Số điện thoại di động</label>
+          <input id="lead-phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="0912 345 678" aria-describedby="lead-phone-help" />
+          <span id="lead-phone-help" class="help">Chỉ dùng để gọi lại hoặc nhắn Zalo cho bạn.</span>
+        </p>
+      </div>
+
+      <label class="check"><input type="checkbox" name="zalo" value="true" /> <span>Liên hệ tôi qua Zalo số này</span></label>
+
+      <fieldset>
+        <legend>Bạn cần</legend>
+        <label class="radio"><input type="radio" name="intent" value="tu-van" checked /> <span>Được gọi lại tư vấn</span></label>
+        <label class="radio"><input type="radio" name="intent" value="ban-tin" /> <span>Nhận bài hướng dẫn mới qua tin nhắn</span></label>
+      </fieldset>
+
+      <div class="grid">
+        <p class="field">
+          <label for="lead-interest">Chủ đề quan tâm</label>
+          <select id="lead-interest" name="interest">
+            {CATEGORIES.map((c) => <option value={c.slug} selected={c.slug === category}>{c.name}</option>)}
+          </select>
+        </p>
+        <fieldset class="field">
+          <legend>Đăng ký cho</legend>
+          <label class="radio"><input type="radio" name="forWhom" value="ban-than" checked /> <span>Bản thân</span></label>
+          <label class="radio"><input type="radio" name="forWhom" value="nguoi-than" /> <span>Người thân</span></label>
+        </fieldset>
+      </div>
+
+      <div class="consents">
+        <label class="check">
+          <input type="checkbox" name="consentProcessing" value="true" required />
+          <span><strong>Bắt buộc:</strong> Tôi đồng ý để toikhoe.vn lưu họ tên, số điện thoại và chủ đề sức khỏe tôi quan tâm để liên hệ tư vấn, theo <a href="/chinh-sach-du-lieu">chính sách dữ liệu</a>. Tôi có thể <a href="/rut-dong-y">rút lại đồng ý</a> bất kỳ lúc nào.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="consentMarketing" value="true" />
+          <span>Không bắt buộc: Tôi muốn nhận thông tin ưu đãi sản phẩm từ toikhoe.vn.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="tk-btn tk-btn--solid">Gửi đăng ký</button>
+      <p class="note">Thông tin của bạn không hiển thị trên trang này và không chia sẻ cho bên thứ ba ngoài toikhoe.vn. Nhân viên tư vấn không chẩn đoán hay kê đơn qua điện thoại; khi có dấu hiệu nguy hiểm, gọi <a href="tel:115">115</a>.</p>
+    </form>
+  </section>
+)}
+
+<script>
+  // Gửi bằng fetch để không rời trang; điền nguồn (UTM, trang đầu tiên) đã lưu trên máy người dùng.
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-lead-form]')) {
+    try {
+      const t = JSON.parse(localStorage.getItem('tk-first-touch') || 'null');
+      if (t) for (const k of ['landingPath', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+        const el = form.elements.namedItem(k) as HTMLInputElement | null;
+        if (el && t[k]) el.value = t[k];
+      }
+    } catch { /* bỏ qua */ }
+
+    const section = form.closest('section')!;
+    const status = section.querySelector<HTMLElement>('.status')!;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      const show = (msg: string, ok: boolean) => { status.hidden = false; status.textContent = msg; status.dataset.ok = String(ok); status.focus?.(); };
+      if (!data.consentProcessing) return show('Vui lòng tích ô đồng ý bắt buộc để chúng tôi được phép liên hệ.', false);
+      const btn = form.querySelector('button')!;
+      btn.disabled = true;
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok) {
+          form.hidden = true;
+          show('Đã nhận đăng ký. toikhoe.vn sẽ liên hệ bạn sớm.', true);
+        } else {
+          const detail = Array.isArray(body?.error?.details) ? String(body.error.details[0]).replace(/^[^:]*:\s*/, '') : '';
+          show(detail || body?.error?.message || 'Có lỗi xảy ra, vui lòng thử lại.', false);
+        }
+      } catch {
+        show('Không gửi được do mất kết nối. Vui lòng thử lại khi có mạng.', false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .lead { margin: 2rem 0 0; padding: 1.5rem; border-top: 4px solid var(--leaf); max-width: 46rem; }
+  .from { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  h2 { margin: 0 0 0.4rem; font-size: 1.35rem; color: var(--leaf-deep); }
+  .intro { margin: 0 0 1rem; color: var(--ink-soft); }
+  .grid { display: grid; gap: 0 1.25rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .field { margin: 0 0 1rem; display: grid; gap: 0.3rem; align-content: start; }
+  label, legend { font-weight: 600; }
+  input[type="text"], input[type="tel"], select {
+    min-height: 52px; padding: 0 0.85rem; border: 2px solid var(--rule); border-radius: var(--radius); font: inherit; background: var(--surface); color: var(--ink); width: 100%;
+  }
+  input:focus-visible, select:focus-visible { border-color: var(--leaf); }
+  .help { font-size: 0.85rem; color: var(--ink-soft); }
+  fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
+  legend { padding: 0; margin-bottom: 0.3rem; }
+  .check, .radio { display: flex; gap: 0.65rem; align-items: flex-start; min-height: 48px; padding: 0.55rem 0; font-weight: 400; cursor: pointer; }
+  .check input, .radio input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0.1rem 0 0; accent-color: var(--leaf); }
+  .consents { margin: 0.5rem 0 1rem; padding: 0.75rem 1rem; background: var(--canvas); border-radius: var(--radius); }
+  .consents .check { font-size: 0.95rem; }
+  .note { margin: 1rem 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .err, .status { margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); font-weight: 600; background: var(--alarm-tint); color: var(--alarm); }
+  .status[data-ok="true"] { background: var(--leaf-tint); color: var(--leaf-deep); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  html[data-contrast="high"] .lead { border: 2px solid #000; }
+</style>

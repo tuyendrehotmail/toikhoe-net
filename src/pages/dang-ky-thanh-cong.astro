@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+export const prerender = true;
+---
+<BaseLayout title="Đã nhận đăng ký" description="toikhoe.vn đã nhận đăng ký nhận tư vấn của bạn." noindex>
+  <div class="tk-container page">
+    <h1>Đã nhận đăng ký</h1>
+    <p>Cảm ơn bạn. toikhoe.vn sẽ liên hệ bạn sớm theo số điện thoại đã đăng ký.</p>
+    <p>Khi có dấu hiệu nguy hiểm, đừng chờ cuộc gọi: gọi ngay <a href="tel:115">115</a>.</p>
+    <p>Muốn ngừng nhận liên hệ? Vào trang <a href="/rut-dong-y">Rút đồng ý</a>.</p>
+    <p><a class="tk-btn" href="/">Về trang chủ</a></p>
+  </div>
+</BaseLayout>
+<style>
+  .page { padding-top: 2rem; max-width: 40rem; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.37rem); margin: 0 0 0.75rem; }
+</style>
