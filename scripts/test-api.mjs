@@ -29,6 +29,11 @@ const DATA_DIR = path.join(tmp, 'data');
 fs.cpSync(path.join(root, 'src/content'), CONTENT_DIR, { recursive: true });
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// Đếm bài trong kho để kiểm thử không phụ thuộc số bài mẫu
+const mdxFiles = fs.readdirSync(path.join(CONTENT_DIR, 'articles'), { recursive: true }).filter((f) => String(f).endsWith('.mdx'));
+const TOTAL_ARTICLES = mdxFiles.length;
+const APPROVED_ARTICLES = mdxFiles.filter((f) => /^reviewStatus:\s*medically_approved\s*$/m.test(fs.readFileSync(path.join(CONTENT_DIR, 'articles', String(f)), 'utf8'))).length;
+
 const key = () => crypto.randomBytes(32).toString('hex');
 const KEYS = { admin: key(), reviewer: key(), seo: key() };
 const PORT = 4400 + Math.floor(Math.random() * 500);
@@ -185,7 +190,7 @@ async function run() {
   check('Bài quá hạn thẩm định vẫn hiển thị kèm cảnh báo', overdue.status === 200 && /tái thẩm định/i.test(overdue.text));
   check('Trang không tồn tại → 404', (await call('GET', '/bai-viet/khong-ton-tai-abc', { raw: true })).status === 404);
   const sm = await call('GET', '/sitemap-0.xml', { raw: true });
-  check('sitemap-0.xml liệt kê 7 bài đã duyệt', sm.status === 200 && (sm.text.match(/\/bai-viet\//g) ?? []).length === 7, `found ${(sm.text.match(/\/bai-viet\//g) ?? []).length}`);
+  check(`sitemap-0.xml liệt kê ${APPROVED_ARTICLES} bài đã duyệt`, sm.status === 200 && (sm.text.match(/\/bai-viet\//g) ?? []).length === APPROVED_ARTICLES, `found ${(sm.text.match(/\/bai-viet\//g) ?? []).length}`);
   check('sitemap-index.xml → 200', (await call('GET', '/sitemap-index.xml', { raw: true })).status === 200);
   const robots = await call('GET', '/robots.txt', { raw: true });
   check('robots.txt khai báo Sitemap và chặn /api/', /Sitemap: https:\/\/toikhoe\.net\/sitemap-index\.xml/.test(robots.text) && /Disallow: \/api\//.test(robots.text));
@@ -197,7 +202,7 @@ async function run() {
   const oa = await call('GET', '/api/v1/openapi.json');
   check('OpenAPI 3.1 tại /api/v1/openapi.json, server https://toikhoe.net', oa.status === 200 && oa.json?.openapi?.startsWith('3.1') && oa.json.servers?.[0]?.url?.startsWith(SITE));
   const pub = await call('GET', '/api/v1/public/articles.json');
-  check('API công khai trả 7 bài đã duyệt', pub.status === 200 && (pub.json?.data ?? pub.json?.articles ?? []).length === 7, `status ${pub.status}`);
+  check(`API công khai trả ${APPROVED_ARTICLES} bài đã duyệt`, pub.status === 200 && (pub.json?.data ?? pub.json?.articles ?? []).length === APPROVED_ARTICLES, `status ${pub.status}`);
 
   section('Xác thực, phân quyền & chống tấn công');
   check('Thiếu Authorization → 401', (await call('GET', '/api/v1/admin/articles')).status === 401);
@@ -214,7 +219,7 @@ async function run() {
 
   section('GET danh sách có lọc & phân trang');
   const list = await call('GET', '/api/v1/admin/articles?limit=3&page=1', { headers: auth('seo') });
-  check('GET list (seo_analyst) → 200, phân trang total=7', list.status === 200 && list.json.data.length === 3 && list.json.pagination.total === 7, JSON.stringify(list.json?.pagination));
+  check(`GET list (seo_analyst) → 200, phân trang total=${TOTAL_ARTICLES}`, list.status === 200 && list.json.data.length === 3 && list.json.pagination.total === TOTAL_ARTICLES, JSON.stringify(list.json?.pagination));
   const nr = await call('GET', '/api/v1/admin/articles?needsReview=true', { headers: auth('admin') });
   check('needsReview=true trả bài quá hạn thẩm định', nr.json?.data?.some((a) => a.slug === 'phong-te-nga-nguoi-cao-tuoi' && a.reviewOverdue === true));
   const byCat = await call('GET', '/api/v1/admin/articles?category=ba-me-tre-em&status=medically_approved', { headers: auth('admin') });
