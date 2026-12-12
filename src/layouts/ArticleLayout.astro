@@ -5,6 +5,7 @@ import PlainSummary from '../components/medical/PlainSummary.astro';
 import EmergencyRedFlags from '../components/medical/EmergencyRedFlags.astro';
 import TraditionalMedicineSafety from '../components/medical/TraditionalMedicineSafety.astro';
 import LeadForm from '../components/leads/LeadForm.astro';
+import ShopLink from '../components/shop/ShopLink.astro';
 import ReviewerBadge from '../components/medical/ReviewerBadge.astro';
 import MedicalDisclaimer from '../components/medical/MedicalDisclaimer.astro';
 import type { Article } from '../lib/article-manager';
@@ -132,6 +133,7 @@ if (fm.faq.length) {
       </p>
       <p class="print-only">Nguồn: toikhoe.net/bai-viet/{article.slug} — CC BY 4.0 — In ngày {formatDateVi(new Date().toISOString().slice(0, 10))}</p>
       <LeadForm category={category.slug} articleSlug={article.slug} />
+      <ShopLink category={category.slug} articleSlug={article.slug} />
     </article>
 
     {related.length > 0 && (

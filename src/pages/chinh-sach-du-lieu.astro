@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/common/Breadcrumbs.astro';
 import { env } from '../lib/env';
 import { POLICY_VERSION } from '../lib/leads';
 import { formatDateVi } from '../lib/text';
+import { shopEnabled } from '../lib/shop';
 export const prerender = false;
 // Tên pháp nhân và đầu mối liên hệ do toikhoe.vn cung cấp qua biến môi trường — không ghi cứng, không tự đặt.
 const controller = env('DATA_CONTROLLER_NAME', 'Đơn vị vận hành sàn toikhoe.vn');
@@ -50,6 +51,7 @@ const days = env('LEAD_OUTBOX_MAX_DAYS', '7');
 
     <h2>Không bán, không theo dõi quảng cáo</h2>
     <p>Chúng tôi không bán dữ liệu và không chia sẻ cho bên thứ ba ngoài toikhoe.vn. Các trang bài viết không gắn mã theo dõi của mạng quảng cáo (như Facebook Pixel). Nguồn truy cập chỉ được lưu trên máy của bạn và chỉ gửi đi khi bạn bấm “Gửi đăng ký”.</p>
+    {shopEnabled() && <p>Nếu bạn bấm liên kết “Xem cửa hàng toikhoe.vn”, địa chỉ liên kết có tên chuyên mục và bài viết bạn vừa đọc. Nhờ đó cửa hàng mở đúng chủ đề và biết bài nào hữu ích. Liên kết không chứa tên, số điện thoại hay mã nhận dạng bạn.</p>}
 
     <p class="ver">Phiên bản chính sách: {formatDateVi(POLICY_VERSION)}. Căn cứ: Nghị định 13/2023/NĐ-CP và Luật Bảo vệ dữ liệu cá nhân.</p>
   </div>

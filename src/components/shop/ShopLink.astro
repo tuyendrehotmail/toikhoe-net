@@ -1,0 +1,27 @@
+---
+/**
+ * Khối dẫn sang cửa hàng toikhoe.vn. Đặt SAU toàn bộ nội dung y khoa, ghi rõ nguồn, không nhắc sản phẩm cụ thể.
+ * Ẩn khi chưa đặt SHOP_URL và ở các chuyên mục trong SHOP_EXCLUDED.
+ */
+import { shopLink } from '../../lib/shop';
+
+interface Props { category: string; articleSlug?: string }
+const { category, articleSlug } = Astro.props;
+const href = shopLink(category, articleSlug);
+---
+{href && (
+  <section id="cua-hang" class="shop tk-panel no-print" aria-labelledby="cua-hang-tieu-de">
+    <p class="from">Thông tin từ toikhoe.vn — đơn vị vận hành trang này</p>
+    <h2 id="cua-hang-tieu-de">Cần đồ dùng chăm sóc sức khỏe tại nhà?</h2>
+    <p class="intro">Cửa hàng toikhoe.vn có trang chọn theo nhu cầu và nhận câu hỏi tư vấn. Nội dung thẩm định trên trang này độc lập với cửa hàng.</p>
+    <a class="tk-btn" href={href} rel="sponsored noopener">Xem cửa hàng toikhoe.vn</a>
+  </section>
+)}
+
+<style>
+  .shop { margin: 2rem 0 0; padding: 1.5rem; border-top: 4px solid var(--rule); max-width: 46rem; }
+  .from { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  h2 { margin: 0 0 0.4rem; font-size: 1.2rem; color: var(--leaf-deep); }
+  .intro { margin: 0 0 1rem; color: var(--ink-soft); max-width: var(--measure); }
+  html[data-contrast="high"] .shop { border: 2px solid #000; }
+</style>

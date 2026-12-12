@@ -79,6 +79,7 @@ const server = spawn(process.execPath, [entry], {
     ERP_WEBHOOK_SECRET: WEBHOOK_SECRET,
     LEAD_RATE_LIMIT_PER_MINUTE: '100',
     DATA_CONTROLLER_NAME: 'Pháp nhân thử nghiệm',
+    SHOP_URL: 'https://toikhoe.vn/',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -390,6 +391,13 @@ async function run() {
   check('Hai ô đồng ý không được tích sẵn', !/name="consent(Processing|Marketing)"[^>]*checked/.test(artPage.text));
   const aidPage = await call('GET', '/bai-viet/so-cuu-bong-nhiet-tai-nha', { raw: true });
   check('Bài Sơ cứu & Cấp cứu KHÔNG có form đăng ký', aidPage.status === 200 && !aidPage.text.includes('id="dang-ky"'));
+  const shopHref = (html) => /<section id="cua-hang"[\s\S]*?href="([^"]+)" rel="sponsored noopener"/.exec(html)?.[1]?.replaceAll('&amp;', '&').replaceAll('&#38;', '&');
+  check('Liên kết cửa hàng đúng trang, đúng UTM của bài', shopHref(artPage.text) === 'https://toikhoe.vn/pages/nhu-cau-suc-khoe?utm_source=toikhoe.net&utm_medium=bai-viet&utm_campaign=benh-khong-lay&utm_content=do-huyet-ap-tai-nha-dung-cach', String(shopHref(artPage.text)));
+  check('Liên kết cửa hàng nằm sau miễn trừ trách nhiệm và giấy phép', artPage.text.indexOf('id="cua-hang"') > artPage.text.indexOf('rel="license"'));
+  for (const slug of ['so-cuu-cap-cuu', 'suc-khoe-tam-than', 'benh-truyen-nhiem']) {
+    const page = await call('GET', `/chuyen-muc/${slug}`, { raw: true });
+    check(`Chuyên mục ${slug} KHÔNG dẫn sang cửa hàng`, page.status === 200 && !page.text.includes('id="cua-hang"'));
+  }
   const noConsent = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase } });
   check('Thiếu đồng ý xử lý dữ liệu → 400', noConsent.status === 400, String(noConsent.status));
   const badPhone = await call('POST', '/api/v1/leads', { headers: sameOrigin, body: { ...leadBase, phone: '12345', consentProcessing: true } });
