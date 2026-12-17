@@ -5,7 +5,7 @@ Tài liệu cho đội phát triển ERP tự xây của toikhoe.vn. Tôi Khỏe
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | 1 | Form lead, nhật ký đồng ý, webhook `lead.created` và `lead.consent_withdrawn`, API chỉ số lead | **Đã làm** |
-| 2 | ERP báo chuyển đổi (đơn hàng) ngược về, doanh thu theo bài và chuyên mục | Chưa làm |
+| 2 | ERP báo đơn hàng ngược về (mục 4.4), doanh thu và tỉ lệ chuyển đổi theo bài, chuyên mục, chiến dịch | **Đã làm** |
 | 3 | Vai trò `marketing`, trường chiến dịch cho bài, khối CTA, lên lịch đăng | Chưa làm |
 
 ## 1. Nguyên tắc bắt buộc
@@ -32,6 +32,7 @@ Tài liệu cho đội phát triển ERP tự xây của toikhoe.vn. Tôi Khỏe
 | `LEADS_ENABLED` | `true` để hiện form và nhận lead. Mặc định `false`: form bị ẩn, API trả 503. |
 | `ERP_WEBHOOK_URL` | Địa chỉ HTTPS của ERP nhận sự kiện. |
 | `ERP_WEBHOOK_SECRET` | Khóa ký HMAC dùng chung, tối thiểu 32 ký tự. Tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. |
+| `ERP_INBOUND_SECRET` | Khóa ERP dùng để ký khi báo đơn hàng về web, tối thiểu 32 ký tự. **Phải khác** `ERP_WEBHOOK_SECRET`. Để trống thì API chuyển đổi trả 503. |
 | `LEAD_HASH_SECRET` | Khóa băm số điện thoại. Để trống thì dùng `ERP_WEBHOOK_SECRET`. **Không đổi** sau khi chạy thật, vì ERP dùng `phoneHash` để đối chiếu. |
 | `LEAD_OUTBOX_MAX_DAYS` | Số ngày tối đa giữ lead chưa gửi được (mặc định 7). Quá hạn thì lead bị xóa. |
 | `DATA_CONTROLLER_NAME`, `DATA_CONTROLLER_CONTACT` | Tên pháp nhân và đầu mối liên hệ về dữ liệu, hiển thị trên trang chính sách. |
@@ -90,8 +91,8 @@ export function verifyToikhoe(rawBody, headers, secret) {
 {
   "id": "evt_4b0c2f1e-…",
   "type": "lead.created",
-  "createdAt": "2026-12-11T08:15:02.120Z",
-  "policyVersion": "2026-12-11",
+  "createdAt": "2026-12-18T08:15:02.120Z",
+  "policyVersion": "2026-12-17",
   "data": {
     "leadId": "lead_9a7e…",
     "name": "Nguyễn Thị Lan",
@@ -101,7 +102,7 @@ export function verifyToikhoe(rawBody, headers, secret) {
     "intent": "tu-van",
     "interest": "benh-khong-lay",
     "forWhom": "nguoi-than",
-    "consent": { "processing": true, "marketing": false, "policyVersion": "2026-12-11", "at": "2026-12-11T08:15:02.118Z" },
+    "consent": { "processing": true, "marketing": false, "policyVersion": "2026-12-17", "at": "2026-12-18T08:15:02.118Z" },
     "source": {
       "path": "/bai-viet/theo-doi-huyet-ap-tai-nha",
       "landingPath": "/bai-viet/theo-doi-huyet-ap-tai-nha",
@@ -126,9 +127,9 @@ export function verifyToikhoe(rawBody, headers, secret) {
 {
   "id": "evt_…",
   "type": "lead.consent_withdrawn",
-  "createdAt": "2026-12-12T02:00:00.000Z",
-  "policyVersion": "2026-12-11",
-  "data": { "phone": "0912345678", "phoneHash": "c41f…", "at": "2026-12-12T02:00:00.000Z", "request": "erase" }
+  "createdAt": "2026-12-19T02:00:00.000Z",
+  "policyVersion": "2026-12-17",
+  "data": { "phone": "0912345678", "phoneHash": "c41f…", "at": "2026-12-19T02:00:00.000Z", "request": "erase" }
 }
 ```
 
@@ -156,9 +157,20 @@ Mọi API quản trị dùng header `Authorization: Bearer <khóa>`. Vai trò t�
   "byCampaign": { "huyet-ap-t12": 30, "(không có)": 98 },
   "bySource": { "facebook": 30 },
   "byIntent": { "tu-van": 90, "ban-tin": 38 },
-  "delivery": { "webhookConfigured": true, "outboxPending": 0, "outboxFailing": 0 }
+  "delivery": { "webhookConfigured": true, "outboxPending": 0, "outboxFailing": 0 },
+  "revenue": { "currency": "VND", "orders": 12, "refunds": 1, "gross": 6200000, "refunded": 450000, "net": 5750000, "netByDay": { "2026-12-18": 900000 } },
+  "performance": {
+    "total": { "leads": 128, "convertedLeads": 10, "conversionRate": 0.0781, "orders": 11, "netRevenue": 5750000 },
+    "byCategory": { "benh-khong-lay": { "leads": 63, "convertedLeads": 6, "conversionRate": 0.0952, "orders": 7, "netRevenue": 3900000 } },
+    "byArticle": {}, "byCampaign": {}, "bySource": {}
+  }
 }
 ```
+
+- Ngày tính theo giờ Việt Nam.
+- `revenue` là dòng tiền: các đơn và khoản hoàn **phát sinh trong kỳ**, kể cả của lead đăng ký từ trước.
+- `performance` là hiệu quả của các lead **đăng ký trong kỳ**, tính mọi đơn của họ tới nay. Vì vậy hai phần có thể khác nhau, và số của một kỳ cũ còn tăng khi khách mua thêm.
+- Đơn bị hoàn toàn bộ không được tính là chuyển đổi.
 
 - `outboxFailing > 0` nghĩa là có sự kiện gửi sang ERP đang lỗi. ERP nên đặt cảnh báo cho chỉ số này.
 
@@ -167,7 +179,7 @@ Mọi API quản trị dùng header `Authorization: Bearer <khóa>`. Vai trò t�
 `GET /api/v1/seo/metrics`
 
 - Trả về số bài, độ mới thẩm định, điểm SEO và lượt xem (nếu đã cấu hình Umami và Google Search Console).
-- Lấy lượt xem theo bài từ đây, ghép với `byArticle` ở mục 4.1, sẽ ra tỉ lệ chuyển đổi của từng bài.
+- Lấy lượt xem theo bài từ đây, ghép với `byArticle` ở mục 4.1, sẽ ra tỉ lệ người đọc để lại thông tin của từng bài.
 
 ### 4.3 Đăng bài từ chiến dịch
 
@@ -178,12 +190,45 @@ API sẵn có, dùng khóa có vai trò `admin`:
 
 Bài **chỉ hiển thị công khai** sau khi bác sĩ duyệt. Giai đoạn 3 sẽ thêm vai trò `marketing` (tạo nháp, quản lý khối CTA, xem chỉ số, **không** duyệt được bài) và các trường chiến dịch.
 
+### 4.4 Báo đơn hàng về web
+
+`POST /api/v1/erp/conversions`. API này **không** dùng khóa quản trị. ERP ký như mục 3.1 (`HMAC_SHA256(khóa, "<timestamp>.<body thô>")`) nhưng bằng khóa `ERP_INBOUND_SECRET`, và gửi hai header `X-Toikhoe-Timestamp`, `X-Toikhoe-Signature`.
+
+Khi đơn đã thanh toán:
+
+```json
+{ "id": "erp-evt-1001", "type": "order.paid", "leadId": "lead_9a7e…", "orderId": "DH-2026-0001", "amount": 450000, "occurredAt": "2026-12-18T09:30:00+07:00" }
+```
+
+Khi hoàn tiền, một phần hoặc toàn bộ (không gửi `leadId`, web tìm theo `orderId`):
+
+```json
+{ "id": "erp-evt-1002", "type": "order.refunded", "orderId": "DH-2026-0001", "amount": 150000, "occurredAt": "2026-12-20T10:00:00+07:00" }
+```
+
+- `amount` là số nguyên, đơn vị đồng. `id` là mã sự kiện của ERP, **giữ nguyên khi gửi lại**.
+- **Không gửi trường nào khác.** Tên sản phẩm, tên hay số điện thoại khách sẽ bị từ chối với mã 400, vì sản phẩm đã mua có thể tiết lộ bệnh.
+- `orderId` không được chứa số điện thoại hay tên khách. Web chỉ lưu mã này ở dạng băm.
+
+| Mã trả về | Ý nghĩa | ERP cần làm |
+|---|---|---|
+| 201 `recorded` | Đã ghi nhận | Xong |
+| 200 `duplicate` | Sự kiện này đã nhận rồi | Xong |
+| 200 `ignored` | Không ghép, xem `reason`: `consent_withdrawn` (đã rút đồng ý), `policy_version` (đồng ý trước khi chính sách nêu việc đo đơn hàng), `before_lead` (mua trước khi đăng ký) | Không gửi lại |
+| 400, 409, 422 | Sai dữ liệu, đơn đã ghi bằng sự kiện khác, hoàn quá giá trị đơn | Sửa, không tự động gửi lại |
+| 401 | Chữ ký sai hoặc timestamp lệch quá 5 phút | Kiểm tra khóa và giờ máy chủ. Mỗi lần gửi phải ký lại với giờ hiện tại |
+| 404 | Chưa có lead hoặc đơn với mã này | Với hoàn tiền: gửi sự kiện thanh toán trước rồi gửi lại |
+| 429, 5xx, lỗi mạng | Tạm thời | Gửi lại sau, giãn dần |
+
+ERP quyết định đơn nào thuộc về lead nào, và mỗi đơn chỉ gắn với một lead. Doanh thu ở đây **chỉ gồm khách đã để lại thông tin**. Khách bấm liên kết sang cửa hàng rồi tự mua được theo dõi riêng trên cửa hàng, xem [lien-ket-cua-hang.md](lien-ket-cua-hang.md).
+
 ## 5. Kiểm thử tích hợp
 
 1. Trên máy chạy thử toikhoe.net, đặt `LEADS_ENABLED=true`, `ERP_WEBHOOK_URL` trỏ tới máy chủ thử của ERP và `ERP_WEBHOOK_SECRET`.
 2. Mở một bài bất kỳ (trừ mục Sơ cứu), điền form ở cuối bài, rồi kiểm tra ERP đã nhận `lead.created` với chữ ký hợp lệ.
 3. Cho ERP trả 500 một lần và kiểm tra sự kiện được gửi lại sau khoảng 1 phút, cùng `X-Toikhoe-Delivery`.
 4. Rút đồng ý tại `/rut-dong-y` và kiểm tra ERP nhận `lead.consent_withdrawn`.
-5. Gọi `GET /api/v1/admin/leads/metrics` và kiểm tra số liệu khớp.
+5. Đặt `ERP_INBOUND_SECRET`, đăng ký một lead mới, cho ERP gửi `order.paid` rồi `order.refunded` cho lead đó.
+6. Gọi `GET /api/v1/admin/leads/metrics` và kiểm tra số lead, đơn hàng, doanh thu khớp.
 
 Bộ kiểm thử tự động `npm run test:api` đã có máy chủ webhook giả để kiểm tra chữ ký, việc gửi lại và việc xóa dữ liệu.

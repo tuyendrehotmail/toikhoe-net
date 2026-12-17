@@ -19,13 +19,13 @@ import { dataDir, env, envInt } from './env';
 import { ApiError, atomicWrite, safeJoin } from './article-manager';
 
 /** Tăng khi nội dung /chinh-sach-du-lieu hoặc câu chữ ô đồng ý thay đổi. */
-export const POLICY_VERSION = '2026-12-11';
+export const POLICY_VERSION = '2026-12-17';
 
 export const leadsEnabled = () => env('LEADS_ENABLED') === 'true';
 
 const leadsDir = () => path.join(dataDir(), 'leads');
 const outboxDir = () => path.join(leadsDir(), 'outbox');
-const consentLog = () => path.join(leadsDir(), 'consents.jsonl');
+export const consentLog = () => path.join(leadsDir(), 'consents.jsonl');
 const deliveryLog = () => path.join(leadsDir(), 'deliveries.jsonl');
 
 // ───────────────────────── Kiểm tra đầu vào ─────────────────────────
@@ -76,6 +76,10 @@ export const withdrawInputSchema = z.object({
   website: z.string().max(200).optional(),
 });
 
+/** Ngày theo giờ Việt Nam (YYYY-MM-DD) của một thời điểm. */
+const vnFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+export const vnDay = (at: string | number | Date = Date.now()) => vnFormat.format(new Date(at));
+
 // ───────────────────────── Băm, ghi nhật ký ─────────────────────────
 
 let warnedSecret = false;
@@ -94,12 +98,12 @@ export function phoneHash(phone: string): string {
   return crypto.createHmac('sha256', hashSecret()).update(phone).digest('hex');
 }
 
-async function appendJsonl(file: string, entry: unknown) {
+export async function appendJsonl(file: string, entry: unknown) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.appendFile(file, JSON.stringify(entry) + '\n', 'utf8');
 }
 
-async function readJsonl<T>(file: string): Promise<T[]> {
+export async function readJsonl<T>(file: string): Promise<T[]> {
   if (!fssync.existsSync(file)) return [];
   const raw = await fs.readFile(file, 'utf8');
   const out: T[] = [];
@@ -264,9 +268,12 @@ export async function withdrawConsent(phone: string): Promise<void> {
 
 // ───────────────────────── Chỉ số (tổng hợp, không có dữ liệu cá nhân) ─────────────────────────
 
-interface ConsentEntry {
+export interface ConsentEntry {
   ts: string;
   type: 'consent' | 'withdraw';
+  leadId?: string;
+  phoneHash?: string;
+  policyVersion?: string;
   purposes?: { marketing: boolean };
   intent?: string;
   interest?: string;
@@ -279,7 +286,7 @@ function bump(map: Record<string, number>, key: string | undefined) {
 }
 
 export async function leadMetrics(fromDate: string, toDate: string) {
-  const entries = (await readJsonl<ConsentEntry>(consentLog())).filter((e) => e.ts.slice(0, 10) >= fromDate && e.ts.slice(0, 10) <= toDate);
+  const entries = (await readJsonl<ConsentEntry>(consentLog())).filter((e) => vnDay(e.ts) >= fromDate && vnDay(e.ts) <= toDate);
   const leads = entries.filter((e) => e.type === 'consent');
   const byDay: Record<string, number> = {};
   const byCategory: Record<string, number> = {};
@@ -288,7 +295,7 @@ export async function leadMetrics(fromDate: string, toDate: string) {
   const bySource: Record<string, number> = {};
   const byIntent: Record<string, number> = {};
   for (const l of leads) {
-    bump(byDay, l.ts.slice(0, 10));
+    bump(byDay, vnDay(l.ts));
     bump(byCategory, l.interest);
     bump(byArticle, l.source?.articleSlug);
     bump(byCampaign, l.source?.utm?.campaign);

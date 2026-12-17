@@ -136,9 +136,35 @@ export const GET: APIRoute = () => {
           responses: { '202': { description: 'Đã ghi nhận' }, '400': errors['400'], '429': errors['429'] },
         },
       },
+      '/api/v1/erp/conversions': {
+        post: {
+          tags: ['Leads'], operationId: 'recordConversion', security: [],
+          summary: 'ERP báo đơn đã thanh toán / hoàn tiền. Xác thực bằng chữ ký HMAC-SHA256 với ERP_INBOUND_SECRET; chống trùng theo id.',
+          parameters: [
+            { name: 'X-Toikhoe-Timestamp', in: 'header', required: true, schema: { type: 'string' }, description: 'Giây Unix, lệch tối đa 5 phút' },
+            { name: 'X-Toikhoe-Signature', in: 'header', required: true, schema: { type: 'string' }, description: 'sha256=hex(HMAC(secret, "<timestamp>.<body thô>"))' },
+          ],
+          requestBody: { required: true, content: jsonContent({
+            type: 'object', additionalProperties: false, required: ['id', 'type', 'orderId', 'amount', 'occurredAt'],
+            properties: {
+              id: { type: 'string', maxLength: 100, description: 'Mã sự kiện, giữ nguyên khi gửi lại' },
+              type: { type: 'string', enum: ['order.paid', 'order.refunded'] },
+              leadId: { type: 'string', description: 'Bắt buộc với order.paid, không gửi với order.refunded' },
+              orderId: { type: 'string', maxLength: 64 },
+              amount: { type: 'integer', minimum: 1, description: 'VND' },
+              occurredAt: { type: 'string', format: 'date-time' },
+            },
+          }) },
+          responses: {
+            '201': { description: 'Đã ghi nhận' }, '200': { description: 'Trùng sự kiện (duplicate) hoặc không được ghép (ignored kèm reason)' },
+            '400': errors['400'], '401': { description: 'Chữ ký sai hoặc quá hạn' }, '404': { description: 'Không có lead hoặc đơn' },
+            '409': { description: 'Đơn đã ghi nhận bằng sự kiện khác' }, '422': { description: 'Hoàn tiền vượt giá trị đơn' }, '429': errors['429'], '503': { description: 'Chưa đặt ERP_INBOUND_SECRET' },
+          },
+        },
+      },
       '/api/v1/admin/leads/metrics': {
         get: {
-          tags: ['Leads'], operationId: 'leadMetrics', summary: 'Chỉ số lead tổng hợp theo ngày/chuyên mục/bài/chiến dịch — không có dữ liệu cá nhân (admin, seo_analyst)',
+          tags: ['Leads'], operationId: 'leadMetrics', summary: 'Chỉ số lead, doanh thu và tỉ lệ chuyển đổi theo ngày/chuyên mục/bài/chiến dịch — không có dữ liệu cá nhân (admin, seo_analyst)',
           parameters: [{ name: 'from', in: 'query', schema: { type: 'string', format: 'date' } }, { name: 'to', in: 'query', schema: { type: 'string', format: 'date' } }, ...headers],
           responses: { '200': { description: 'OK', content: jsonContent({ type: 'object' }) }, ...errors },
         },

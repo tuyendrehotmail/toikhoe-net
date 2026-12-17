@@ -32,6 +32,7 @@ const days = env('LEAD_OUTBOX_MAX_DAYS', '7');
     <ul>
       <li><strong>Khi bạn đồng ý ô bắt buộc:</strong> toikhoe.vn liên hệ để tư vấn hoặc gửi bài hướng dẫn theo chủ đề bạn chọn.</li>
       <li><strong>Chỉ khi bạn tích thêm ô không bắt buộc:</strong> gửi thông tin ưu đãi sản phẩm.</li>
+      <li><strong>Đo hiệu quả tư vấn:</strong> khi bạn mua hàng tại toikhoe.vn sau khi đăng ký, toikhoe.vn báo lại cho trang mã đăng ký, mã đơn, số tiền và thời điểm mua hoặc hoàn tiền. Trang không nhận tên sản phẩm, tên hay số điện thoại của bạn.</li>
       <li>Thống kê tổng hợp (số đăng ký theo chủ đề, theo bài) để cải thiện nội dung — không gắn với tên hay số điện thoại.</li>
     </ul>
     <p>Nội dung bài viết y khoa trên Tôi Khỏe độc lập với hoạt động kinh doanh: bài được bác sĩ thẩm định, không quảng cáo sản phẩm. Trợ lý Hỏi - Đáp không thu thập thông tin liên hệ.</p>
@@ -40,6 +41,7 @@ const days = env('LEAD_OUTBOX_MAX_DAYS', '7');
     <ul>
       <li>Trang Tôi Khỏe <strong>không giữ danh sách khách hàng</strong>. Thông tin liên hệ được chuyển ngay sang hệ thống quản lý khách hàng của toikhoe.vn qua kết nối mã hóa, rồi bị xóa khỏi máy chủ của trang. Nếu chưa chuyển được (ví dụ do sự cố kết nối), thông tin bị xóa sau tối đa {days} ngày.</li>
       <li>Trang chỉ giữ nhật ký đồng ý: mã đăng ký, số điện thoại đã được mã hóa một chiều (không đọc ngược được), ô đồng ý bạn đã chọn, thời điểm và phiên bản chính sách — để chứng minh bạn đã đồng ý hoặc đã rút đồng ý.</li>
+      <li>Nếu có đơn hàng, trang giữ mã đăng ký, mã đơn đã được mã hóa một chiều, số tiền, ngày và nguồn truy cập. Khi bạn rút đồng ý, mã đăng ký trong phần này bị thay bằng mã ngẫu nhiên, chỉ còn số liệu thống kê.</li>
       <li>Thời hạn lưu tại toikhoe.vn theo chính sách bảo vệ dữ liệu của toikhoe.vn.</li>
     </ul>
 

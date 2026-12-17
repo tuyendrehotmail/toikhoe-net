@@ -43,6 +43,7 @@ const SITE = 'https://toikhoe.net';
 
 // ───────────── Máy chủ webhook giả (đóng vai ERP toikhoe.vn) ─────────────
 const WEBHOOK_SECRET = key();
+const INBOUND_SECRET = key();
 const hooks = [];
 let hookStatus = 200;
 const hookServer = http.createServer((req, res) => {
@@ -77,6 +78,7 @@ const server = spawn(process.execPath, [entry], {
     LEADS_ENABLED: 'true',
     ERP_WEBHOOK_URL: HOOK_URL,
     ERP_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    ERP_INBOUND_SECRET: INBOUND_SECRET,
     LEAD_RATE_LIMIT_PER_MINUTE: '100',
     DATA_CONTROLLER_NAME: 'Pháp nhân thử nghiệm',
     SHOP_URL: 'https://toikhoe.vn/',
@@ -466,6 +468,53 @@ async function run() {
   check('Rút đồng ý → lead chưa gửi của số đó bị xóa, còn sự kiện consent_withdrawn chờ gửi', afterWd.length === 1 && afterWd[0].type === 'lead.consent_withdrawn');
   check('Nhật ký ghi nhận yêu cầu rút đồng ý', fs.readFileSync(path.join(DATA_DIR, 'leads', 'consents.jsonl'), 'utf8').includes('"type":"withdraw"'));
   hookStatus = 200;
+
+  section('ERP báo đơn hàng ngược về');
+  const convPath = '/api/v1/erp/conversions';
+  const sendConv = async (payload, { secret = INBOUND_SECRET, ts = Math.floor(Date.now() / 1000), tamper = '' } = {}) => {
+    const raw = JSON.stringify(payload);
+    const sig = crypto.createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex');
+    const res = await fetch(BASE + convPath, { method: 'POST', headers: { 'content-type': 'application/json', 'x-toikhoe-timestamp': String(ts), 'x-toikhoe-signature': `sha256=${sig}` }, body: raw + tamper });
+    return { status: res.status, json: await res.json().catch(() => null) };
+  };
+  const metricsNow = async () => (await call('GET', '/api/v1/admin/leads/metrics', { headers: auth('seo') })).json;
+  const convFile = path.join(DATA_DIR, 'leads', 'conversions.jsonl');
+  const paid = { id: 'erp-1', type: 'order.paid', leadId: lead.json.id, orderId: 'DH-0001', amount: 450000, occurredAt: new Date().toISOString() };
+  check('Không có chữ ký → 401', (await call('POST', convPath, { body: paid })).status === 401);
+  check('Ký bằng khóa webhook chiều đi → 401', (await sendConv(paid, { secret: WEBHOOK_SECRET })).status === 401);
+  check('Body bị sửa sau khi ký → 401', (await sendConv(paid, { tamper: ' ' })).status === 401);
+  check('Timestamp cũ quá 5 phút → 401', (await sendConv(paid, { ts: Math.floor(Date.now() / 1000) - 600 })).status === 401);
+  check('Gửi kèm tên sản phẩm → 400', (await sendConv({ ...paid, product: 'Thuốc A' })).status === 400);
+  check('Số tiền âm hoặc lẻ → 400', (await sendConv({ ...paid, amount: -5 })).status === 400 && (await sendConv({ ...paid, amount: 1.5 })).status === 400);
+  check('Thời điểm ở tương lai → 400', (await sendConv({ ...paid, occurredAt: new Date(Date.now() + 86400000).toISOString() })).status === 400);
+  check('Lead không tồn tại → 404', (await sendConv({ ...paid, leadId: `lead_${crypto.randomUUID()}` })).status === 404);
+  check('Hoàn tiền cho đơn chưa có → 404', (await sendConv({ id: 'erp-0', type: 'order.refunded', orderId: 'DH-0001', amount: 1, occurredAt: paid.occurredAt })).status === 404);
+  const early = await sendConv({ ...paid, occurredAt: '2026-01-01T00:00:00Z' });
+  check('Đơn mua trước khi đăng ký → ignored, không ghép', early.status === 200 && early.json?.reason === 'before_lead');
+  check('Các yêu cầu bị từ chối không để lại dữ liệu', !fs.existsSync(convFile));
+  const twice = await Promise.all([sendConv(paid), sendConv(paid)]);
+  check('Cùng sự kiện gửi 2 lần song song → chỉ ghi 1 lần', twice.map((r) => r.status).sort().join() === '200,201', JSON.stringify(twice));
+  check('Cùng đơn, khác mã sự kiện → 409', (await sendConv({ ...paid, id: 'erp-2' })).status === 409);
+  const convMetrics = await metricsNow();
+  const artPerf = convMetrics.performance?.byArticle?.['do-huyet-ap-tai-nha-dung-cach'];
+  check('Doanh thu gắn đúng bài, chuyên mục, chiến dịch', artPerf?.netRevenue === 450000 && artPerf?.convertedLeads === 1 && convMetrics.performance.byCategory['benh-khong-lay'].netRevenue === 450000 && convMetrics.performance.byCampaign['huyet-ap-t12'].orders === 1, JSON.stringify(convMetrics.performance));
+  check('Tỉ lệ chuyển đổi = lead mua hàng / tổng lead', artPerf?.conversionRate === Math.round((1 / artPerf.leads) * 10000) / 10000 && convMetrics.performance.total.leads === convMetrics.leads);
+  const refund = { id: 'erp-3', type: 'order.refunded', orderId: 'DH-0001', amount: 150000, occurredAt: new Date().toISOString() };
+  check('Hoàn một phần → 201, doanh thu ròng giảm', (await sendConv(refund)).status === 201 && (await metricsNow()).revenue.net === 300000);
+  check('Hoàn quá giá trị đơn → 422', (await sendConv({ ...refund, id: 'erp-4', amount: 300001 })).status === 422);
+  const convRaw = fs.readFileSync(convFile, 'utf8');
+  check('Nhật ký chuyển đổi không chứa mã đơn gốc hay thông tin liên hệ', !convRaw.includes('DH-0001') && !convRaw.includes('0912345678') && convRaw.includes(lead.json.id));
+  await call('POST', '/api/v1/leads/withdraw', { headers: sameOrigin, body: { phone: '0912345678' } });
+  check('Rút đồng ý → đơn hàng không còn gắn với mã đăng ký, số liệu tổng giữ nguyên', !fs.readFileSync(convFile, 'utf8').includes(lead.json.id) && (await metricsNow()).revenue.net === 300000);
+  const afterWithdraw = await sendConv({ ...paid, id: 'erp-5', orderId: 'DH-0002' });
+  check('Đơn mới của người đã rút đồng ý → ignored', afterWithdraw.status === 200 && afterWithdraw.json?.reason === 'consent_withdrawn');
+  const restRefund = await sendConv({ ...refund, id: 'erp-6', amount: 300000 });
+  const refundedMetrics = await metricsNow();
+  check('Hoàn toàn bộ → không còn tính là chuyển đổi', restRefund.status === 201 && refundedMetrics.revenue.net === 0 && refundedMetrics.performance.total.convertedLeads === 0);
+  const oldLead = `lead_${crypto.randomUUID()}`;
+  fs.appendFileSync(path.join(DATA_DIR, 'leads', 'consents.jsonl'), JSON.stringify({ ts: '2026-12-12T03:00:00.000Z', type: 'consent', leadId: oldLead, phoneHash: 'x', policyVersion: '2026-12-11', purposes: { marketing: false } }) + '\n');
+  const oldPolicy = await sendConv({ ...paid, id: 'erp-7', leadId: oldLead, orderId: 'DH-0003' });
+  check('Lead đồng ý theo chính sách cũ → ignored', oldPolicy.status === 200 && oldPolicy.json?.reason === 'policy_version', JSON.stringify(oldPolicy.json));
 
   section('Giới hạn tần suất');
   let limited = null;

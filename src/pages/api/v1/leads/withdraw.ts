@@ -2,7 +2,8 @@ import type { APIRoute } from 'astro';
 import { clientIp, errorJson, rateLimit } from '../../../../lib/auth';
 import { envInt } from '../../../../lib/env';
 import { assertSameOrigin, readLeadBody, respondError, respondOk } from '../../../../lib/lead-http';
-import { withdrawConsent, withdrawInputSchema } from '../../../../lib/leads';
+import { unlinkConversions } from '../../../../lib/conversions';
+import { phoneHash, withdrawConsent, withdrawInputSchema } from '../../../../lib/leads';
 
 export const prerender = false;
 
@@ -16,7 +17,10 @@ export const POST: APIRoute = async (ctx) => {
   try {
     assertSameOrigin(ctx);
     const input = withdrawInputSchema.parse(await readLeadBody(ctx.request));
-    if (!input.website) await withdrawConsent(input.phone);
+    if (!input.website) {
+      await withdrawConsent(input.phone);
+      await unlinkConversions(phoneHash(input.phone));
+    }
     return respondOk(ctx, { status: 'accepted' }, 202, '/rut-dong-y?da-gui=1');
   } catch (e) {
     return respondError(ctx, e, '/rut-dong-y');
